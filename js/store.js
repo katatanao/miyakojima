@@ -1,5 +1,8 @@
 'use strict';
 const key = 'miyako-journal-2027-v1';
+const localServer = document.documentElement.hasAttribute('data-shared');
+const firebaseEnabled = !localServer && location.protocol !== 'file:' && Boolean(journalFirebaseConfig);
+const editConflict = 'もう一方が先に保存しました。最新版を確認してから編集し直してください。';
 function initial() {
   const events = itinerary.map((entries, day) => entries.map(([time,name,place='',r=''], index) => ({
     id: day + '-' + index, time, name, place, r, note: '',
@@ -25,7 +28,8 @@ function valid(state) {
     && (!e.r || Object.hasOwn(reservations, e.r));
   const validCost = item => item && typeof item.name === 'string' && Number.isFinite(item.plan)
     && (item.actual === null || Number.isFinite(item.actual));
-  const validMemory = m => m && (!m.photo || m.photo.startsWith('data:image/jpeg;base64,'));
+  const validMemory = m => m && typeof m === 'object' && (!m.photo ||
+    (typeof m.photo === 'string' && m.photo.startsWith('data:image/jpeg;base64,')));
   return state.events.every(day => Array.isArray(day) && day.every(validEvent))
     && Object.keys(reservations).every(id => typeof state.rs?.[id]?.status === 'string')
     && Array.isArray(state.budget) && state.budget.every(validCost)
@@ -34,11 +38,68 @@ function valid(state) {
     && state.target > 0 && state.limit >= state.target;
 }
 
+function readDeviceJournal() {
+  const saved = localStorage.getItem(key);
+  if (!saved) return null;
+  const data = JSON.parse(saved);
+  if (!valid(data)) throw Error('保存データの形式を確認してください。');
+  return data;
+}
+
 const journal = {
   state: initial(),
   revision: 0,
-  shared: document.documentElement.hasAttribute('data-shared'),
+  shared: localServer,
+  firebase: firebaseEnabled,
+  firebaseStatus: 'loading',
+  firebaseUser: null,
+  connected: false,
   busy: false,
+
+  async connect(onChange) {
+    const {connectFirebaseJournal} = await import('./firebase-journal.mjs');
+    this.cloud = connectFirebaseJournal(journalFirebaseConfig);
+    this.cloud.onConnection(connected => {
+      this.connected = connected;
+      onChange();
+    });
+    let unsubscribe;
+    this.cloud.onUser(user => {
+      unsubscribe?.();
+      unsubscribe = undefined;
+      this.firebaseUser = user;
+      this.state = initial();
+      this.revision = 0;
+      this.firebaseStatus = user ? 'loading' : 'signed-out';
+      onChange();
+      if (!user) return;
+
+      unsubscribe = this.cloud.onJournal(record => {
+        try {
+          this.receiveFirebase(record);
+          this.firebaseStatus = 'ready';
+        } catch {
+          this.firebaseStatus = 'invalid';
+        }
+        onChange();
+      }, () => {
+        this.firebaseStatus = 'denied';
+        onChange();
+      });
+    });
+  },
+
+  receiveFirebase(record) {
+    if (record === null && this.revision === 0) return;
+    if (!Number.isSafeInteger(record?.rev) || record.rev < 1 || typeof record.stateJson !== 'string') {
+      throw Error('共有データの形式を確認してください。');
+    }
+    if (record.rev < this.revision) return;
+    const data = JSON.parse(record.stateJson);
+    if (!valid(data)) throw Error('共有データの形式を確認してください。');
+    this.state = data;
+    this.revision = record.rev;
+  },
 
   async load() {
     if (this.shared) {
@@ -50,21 +111,29 @@ const journal = {
       this.state = data || initial();
       this.revision = rev;
     } else {
-      const saved = localStorage.getItem(key);
-      if (saved) {
-        const data = JSON.parse(saved);
-        if (!valid(data)) throw Error('保存データの形式を確認してください。');
-        this.state = data;
-      }
+      this.state = readDeviceJournal() || initial();
     }
   },
 
-  async update(edit) {
+  async update(edit, expectedRevision = this.revision) {
     if (this.busy) throw Error('保存中です。少しお待ちください。');
+    if (this.firebase) {
+      if (this.firebaseStatus !== 'ready' || !this.connected) throw Error('共有先に接続してから保存してください。');
+      if (expectedRevision !== this.revision) throw Error(editConflict);
+    }
     this.busy = true;
     try {
       const next = structuredClone(this.state);
       edit(next);
+      if (this.firebase) {
+        const sharedState = {...next, mem: next.mem.map(({photo, ...memory}) => memory)};
+        const editor = this.firebaseUser;
+        const result = await this.cloud.save(expectedRevision, JSON.stringify(sharedState));
+        if (editor !== this.firebaseUser) throw Error('ログイン状態が変わりました。共有データを開き直してください。');
+        if (result.record) this.receiveFirebase(result.record);
+        if (!result.committed) throw Error(editConflict);
+        return;
+      }
       if (this.shared) {
         const response = await fetch('/api/state', {
           method: 'PUT',

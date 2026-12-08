@@ -14,6 +14,7 @@ ASSETS = {
     for name, mime in [
         ('css/journal.css', 'text/css; charset=utf-8'),
         ('js/trip-data.js', 'text/javascript; charset=utf-8'),
+        ('js/firebase-config.js', 'text/javascript; charset=utf-8'),
         ('js/store.js', 'text/javascript; charset=utf-8'),
         ('js/app.js', 'text/javascript; charset=utf-8'),
 

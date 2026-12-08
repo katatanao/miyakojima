@@ -4,6 +4,9 @@ const app = document.querySelector('#app');
 const dlg = document.querySelector('#dlg');
 const nav = document.querySelector('#nav');
 const notice = document.querySelector('#notice');
+const syncNotice = document.querySelector('#sync-notice');
+const dialogNotice = document.querySelector('#dialog-notice');
+const menuButton = document.querySelector('#menu');
 const pages = [
   ['home', 'ホーム', 'M2 11l10-8 10 8 M5 9v12h5v-6h4v6h5V9'],
   ['schedule', '日程', 'M3 5h18v16H3z M3 10h18 M7 2v6 M17 2v6'],
@@ -14,6 +17,7 @@ const pages = [
 const statuses = ['予定','候補','当日判断','未定','店舗未定','未予約','実施決定・未予約','予約済み','キャンセル'];
 let page = 'home';
 let day = 0;
+let dialogRevision = 0;
 
 const yen = value => value.toLocaleString('ja-JP') + '円';
 const direction = place => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(place);
@@ -163,11 +167,43 @@ const models = {
     flights: id === 'flight' ? flights.map(label => ({label})) : []
   }))}),
   prep: preparationModel,
-  memory: () => ({date: dates[day], photo: journal.state.mem[day].photo, note: journal.state.mem[day].note || 'この日覚えておきたいことを、一言から。'})
+  memory: () => ({
+    date: dates[day], photo: !journal.firebase && journal.state.mem[day].photo,
+    note: journal.state.mem[day].note || 'この日覚えておきたいことを、一言から。',
+    editLabel: journal.firebase ? '一言を編集' : '写真・一言を編集'
+  })
 };
+
+function firebaseLoginModel() {
+  const messages = {
+    loading: '共有データに接続しています…',
+    'signed-out': 'しおりを開くには、Googleアカウントでログインしてください。',
+    denied: 'このアカウントには共有データを開く権限がありません。',
+    invalid: '共有データの形式を確認してください。',
+    error: '共有先に接続できません。接続を確認してページを開き直してください。'
+  };
+  const status = journal.firebaseStatus;
+  const signIn = status === 'signed-out';
+  const signOut = Boolean(journal.firebaseUser);
+  return {
+    message: messages[status], signIn, signOut, hasAction: signIn || signOut,
+    userId: status === 'denied' && journal.firebaseUser?.uid
+  };
+}
 
 function render() {
   app.replaceChildren();
+  if (journal.firebase) {
+    const ready = journal.firebaseStatus === 'ready';
+    nav.hidden = !ready;
+    menuButton.hidden = !ready;
+    syncNotice.textContent = ready && !journal.connected ? '共有先に再接続しています。保存は接続後にできます。' : '';
+    if (!ready) {
+      nav.replaceChildren();
+      app.append(view('firebase-login', firebaseLoginModel()));
+      return;
+    }
+  }
   if (['schedule','map','memory'].includes(page)) app.append(view('tabs', {days: dayLinks()}));
   app.append(view(page, models[page]()));
   nav.replaceChildren(...pages.map(([id,label,icon]) => view('nav-item', {label,icon,active:page===id,action:['go',id]})));
@@ -183,6 +219,8 @@ function go(destination, index = day) {
 }
 
 function modal(title, template, values = {}) {
+  dialogRevision = journal.revision;
+  dialogNotice.textContent = '';
   document.querySelector('#dialog-title').textContent = title;
   document.querySelector('#dialog-content').replaceChildren(view(template, values));
   if (!dlg.open) dlg.showModal();
@@ -206,17 +244,27 @@ function editForm(title, template, values, save) {
   };
 }
 
-async function change(edit) {
+function showNotice(message) {
+  const target = dlg.open ? dialogNotice : notice;
+  target.textContent = message;
+}
+
+async function change(edit, expectedRevision = dlg.open ? dialogRevision : journal.revision) {
   if (journal.busy) return;
+  const submit = dlg.querySelector('form button.primary');
+  if (submit) submit.disabled = true;
   try {
-    await journal.update(edit);
+    await journal.update(edit, expectedRevision);
     dlg.close();
     render();
     notice.textContent = '保存しました。';
   } catch (error) {
-    dlg.close();
+    if (!journal.firebase) dlg.close();
     render();
-    notice.textContent = error.name === 'QuotaExceededError' ? '容量不足のため保存できません。写真を減らしてください。' : error.message;
+    const message = error.name === 'QuotaExceededError' ? '容量不足のため保存できません。写真を減らしてください。' : error.message;
+    showNotice(message);
+  } finally {
+    if (submit) submit.disabled = false;
   }
 }
 
@@ -256,22 +304,80 @@ async function photoData(file) {
 }
 
 function menu() {
+  let storage = '端末版。変更はこのブラウザに保存します。定期的に控えを保存してください。';
+  if (journal.shared || journal.firebase) storage = 'ふたりの共有版。接続中の変更は共有先に保存します。';
+  let hasDeviceData = false;
+  if (journal.firebase) {
+    try { hasDeviceData = Boolean(readDeviceJournal()); } catch { /* 控えから復元できる */ }
+  }
   modal('しおりの目次','menu-view',{
     items:[...pages,['book','予約一覧'],['memory','旅の記録']].map(([id,label]) => ({label,action:['go',id]})),
-    storage:journal.shared?'ふたりの共有版。接続中の変更は共有先に保存します。':'端末版。変更はこのブラウザに保存します。定期的に控えを保存してください。'
+    storage, sharedAccount: journal.firebase, hasDeviceData, canImport: hasDeviceData && journal.revision === 0
   });
 }
 
+async function signInToJournal() {
+  const button = app.querySelector('[data-act="firebase-sign-in"]');
+  if (!button || button.disabled) return;
+  button.disabled = true;
+  notice.textContent = '';
+  try {
+    await journal.cloud.signIn();
+  } catch (error) {
+    if (error.code !== 'auth/popup-closed-by-user') {
+      notice.textContent = 'Googleログインを開けませんでした。ブラウザで開き直してお試しください。';
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function signOutOfJournal() {
+  try {
+    await journal.cloud.signOut();
+    notice.textContent = '';
+  } catch {
+    showNotice('ログアウトできませんでした。もう一度お試しください。');
+  }
+}
+
+async function importDeviceJournal() {
+  try {
+    const data = readDeviceJournal();
+    if (!data) throw Error('この端末に取り込めるデータがありません。');
+    if (confirm('この端末の予定やメモを共有版に取り込みますか？')) {
+      await change(state => Object.assign(state, data), 0);
+    }
+  } catch (error) {
+    showNotice(error.message);
+  }
+}
+
 function backup() {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({version:1,state:journal.state})],{type:'application/json'}));
+  downloadBackup(journal.state, 'miyako-backup.json');
+}
+
+function backupDevice() {
+  try {
+    const data = readDeviceJournal();
+    if (!data) throw Error('この端末に保存済みのデータがありません。');
+    downloadBackup(data, 'miyako-backup-device.json');
+  } catch (error) {
+    showNotice(error.message);
+  }
+}
+
+function downloadBackup(state, filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({version:1,state})],{type:'application/json'}));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'miyako-backup.json';
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url),5000);
 }
 
 function restore() {
+  const expectedRevision = journal.revision;
   const picker = document.createElement('input');
   picker.type = 'file';
   picker.accept = '.json';
@@ -279,7 +385,9 @@ function restore() {
     try {
       const data = JSON.parse(await picker.files[0].text());
       if (data.version !== 1 || !valid(data.state)) throw Error();
-      if (confirm('現在の内容を控えの内容に置き換えますか？')) await change(state => Object.assign(state,data.state));
+      if (confirm('現在の内容を控えの内容に置き換えますか？')) {
+        await change(state => Object.assign(state, data.state), expectedRevision);
+      }
     } catch { alert('このしおりの控えを選んでください。'); }
   };
   picker.click();
@@ -288,6 +396,8 @@ function restore() {
 const actions = {
   go, day:index=>go(page,index), schedule:index=>go('schedule',index), close:()=>dlg.close(),
   event:editEvent, cost:editCost, backup, restore,
+  'firebase-sign-in': signInToJournal, 'firebase-sign-out': signOutOfJournal,
+  'import-device': importDeviceJournal, 'backup-device': backupDevice,
   reserve:id=>editForm(reservations[id][0],'reservation-form',journal.state.rs[id],data=>change(state=>{state.rs[id]=data;})),
   limits:()=>editForm('目標・上限','limit-form',journal.state,data=>{
     if (+data.limit < +data.target) return alert('上限は目標額以上にしてください。');
@@ -296,7 +406,7 @@ const actions = {
   addcheck:group=>editForm(group,'check-form',{},data=>change(state=>state.lists[group].push(data.name.trim()))),
   deleteEvent:id=>{if(confirm('この予定を削除しますか？')) change(state=>{state.events[day]=state.events[day].filter(e=>e.id!==id);});},
   delCost:index=>{if(confirm('この追加費用を取り消しますか？')) change(state=>state.budget.splice(index,1));},
-  memedit:()=>editForm('思い出を編集','memory-form',journal.state.mem[day],async data=>{
+  memedit:()=>editForm('思い出を編集','memory-form',{...journal.state.mem[day],allowPhoto:!journal.firebase},async data=>{
     let photo = data.remove ? '' : journal.state.mem[day].photo || '';
     try { if (data.pic?.size) photo = await photoData(data.pic); }
     catch { return alert('写真を読み込めません。JPEGまたはPNGをお試しください。'); }
@@ -315,9 +425,22 @@ document.addEventListener('change',event=>{
     change(state=>{state.checks[dataset.check]=checked;});
   }
 });
-document.querySelector('#menu').onclick = menu;
+menuButton.onclick = menu;
 
 async function start() {
+  if (journal.firebase) {
+    render();
+    try {
+      await journal.connect(() => {
+        if (journal.firebaseStatus !== 'ready') dlg.close();
+        render();
+      });
+    } catch {
+      journal.firebaseStatus = 'error';
+      render();
+    }
+    return;
+  }
   try { await journal.load(); } catch (error) { notice.textContent = error.message; }
   render();
   if (journal.shared) setInterval(async ()=>{

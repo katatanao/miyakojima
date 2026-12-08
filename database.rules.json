@@ -1,0 +1,16 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "journal": {
+      ".read": "auth !== null && root.child('members').child(auth.uid).val() === true",
+      ".write": "auth !== null && root.child('members').child(auth.uid).val() === true && newData.exists()",
+      ".validate": "newData.hasChildren(['rev', 'stateJson'])",
+      "rev": {
+        ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
+      },
+      "stateJson": { ".validate": "newData.isString()" },
+      "$other": { ".validate": false }
+    }
+  }
+}

@@ -7,6 +7,7 @@
   <title>ふたりの宮古島｜新婚旅行のしおり</title>
   <link rel="stylesheet" href="css/journal.css">
   <script defer src="js/trip-data.js"></script>
+  <script defer src="js/firebase-config.js"></script>
   <script defer src="js/store.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -15,15 +16,28 @@
   <strong>MIYAKOJIMA <em>/</em> HONEYMOON</strong>
   <button id="menu" aria-label="メニュー">☰</button>
 </header>
+<div id="sync-notice" class="notice" role="status"></div>
 <div id="notice" class="notice" role="status"></div>
 <main id="app"></main>
 <nav aria-label="メインメニュー" id="nav"></nav>
 <dialog id="dlg">
   <h2 id="dialog-title"></h2>
+  <p id="dialog-notice" class="notice" role="status"></p>
   <div id="dialog-content"></div>
   <div class="actions"><button type="button" data-act="close">閉じる</button></div>
 </dialog>
 
+<template id="firebase-login">
+  <section class="pad">
+    <h1>ふたりの宮古島</h1>
+    <p role="status" data-text="message"></p>
+    <p class="sub" data-if="userId">登録用ユーザーID <code data-text="userId"></code></p>
+    <div class="actions" data-if="hasAction">
+      <button class="primary" data-if="signIn" data-act="firebase-sign-in">Googleでログイン</button>
+      <button data-if="signOut" data-act="firebase-sign-out">ログアウト</button>
+    </div>
+  </section>
+</template>
 <template id="nav-item">
   <button data-bind-action="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path data-attr-d="icon"></path></svg><span data-text="label"></span></button>
 </template>
@@ -130,11 +144,16 @@
   <button data-bind-action="action">項目を追加</button>
 </template>
 <template id="memory">
-  <div class="pad"><span class="sheet-label" lang="en">Travel Journal</span><small data-text="date"></small><h1>ふたりの旅の記録</h1><img class="mem" data-if="photo" data-attr-src="photo" alt="この日の思い出"><p data-text="note"></p><button data-act="memedit">写真・一言を編集</button></div>
+  <div class="pad"><span class="sheet-label" lang="en">Travel Journal</span><small data-text="date"></small><h1>ふたりの旅の記録</h1><img class="mem" data-if="photo" data-attr-src="photo" alt="この日の思い出"><p data-text="note"></p><button data-act="memedit" data-text="editLabel"></button></div>
 </template>
 <template id="menu-view">
   <div class="chips"><button data-each="items" data-bind-action="action" data-text="label"></button></div>
   <p class="sub" data-text="storage"></p><button data-act="backup">データの控えを保存</button> <button data-act="restore">控えから復元</button>
+  <div class="actions" data-if="sharedAccount">
+    <button data-if="canImport" data-act="import-device">この端末のデータを取り込む</button>
+    <button data-if="hasDeviceData" data-act="backup-device">この端末の控えを保存</button>
+    <button data-act="firebase-sign-out">ログアウト</button>
+  </div>
 </template>
 
 <!-- 入力項目と制約はフォーム側が所有し、JS が既存値と保存処理を結び付ける。 -->
@@ -154,5 +173,5 @@
 <template id="reservation-form"><form><label class="field">状態<select name="status"></select></label><label class="field">メモ<textarea name="note"></textarea></label><button class="primary">保存</button></form></template>
 <template id="check-form"><form><label class="field">項目名<input name="name" required></label><button class="primary">保存</button></form></template>
 <template id="limit-form"><form><label class="field">目標予算<input name="target" type="number" min="1" required></label><label class="field">予算上限<input name="limit" type="number" min="1" required></label><button class="primary">保存</button></form></template>
-<template id="memory-form"><form><label class="field">メモ<textarea name="note"></textarea></label><label class="field">この日の写真<input name="pic" type="file" accept="image/*"></label><label><input type="checkbox" name="remove"> 写真を外す</label><p><button class="primary">保存</button></p></form></template>
+<template id="memory-form"><form><label class="field">メモ<textarea name="note"></textarea></label><label class="field" data-if="allowPhoto">この日の写真<input name="pic" type="file" accept="image/*"></label><label data-if="allowPhoto"><input type="checkbox" name="remove"> 写真を外す</label><p><button class="primary">保存</button></p></form></template>
 </body></html>
