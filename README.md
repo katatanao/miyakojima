@@ -21,14 +21,15 @@ ZIPをすべて展開し、HTMLとcss・js・assetsの相対位置を維持し�
 保存先はブラウザごとに異なります。メニューの「データの控えを保存」でJSONを保管できます。控えには旅程と登録した写真が含まれます。
 画像はデザイン案の生成画像を使用しています。営業時間・料金は旅行日の確定情報ではありません。
 
-## Firebase共有版（GitHub Pages）
+## Firebase共有版の接続準備（GitHub Pages）
 
-1. FirebaseのSparkプロジェクトを作り、ウェブアプリを登録します。Realtime Databaseをロックモードで作成し、AuthenticationでGoogleログインを有効にします。
-2. Authenticationの承認済みドメインに `katatanao.github.io` を追加します。
-3. ウェブアプリの設定を `js/firebase-config.js` の `journalFirebaseConfig` に入れます。`databaseURL` はRealtime Databaseの管理画面に表示されるURLです。ウェブアプリの設定値だけを使います。
-4. Realtime Databaseの「ルール」に `database.rules.json` の内容を反映します。Firebase CLIを使う場合は `firebase deploy --only database --project <プロジェクトID>` を実行します。
-5. 設定をGitHub Pagesへ公開します。ふたりが一度ずつGoogleでログインすると、画面に登録用ユーザーIDが表示されます。Realtime Databaseのデータ画面で `/members/<ユーザーID>` に、それぞれ真偽値の `true` を設定します。ふたりがページを開き直すと共有版を利用できます。
-6. 引き継ぐデータがこのブラウザにある場合は、初回に「この端末のデータを取り込む」を選びます。別の端末のJSONを使う場合は「控えから復元」を選びます。「この端末の控えを保存」から以前の端末版のデータも書き出せます。事前にふたりで引き継ぐ控えを決めてください。
+Sparkの `miyakojima-journal` にウェブアプリとRealtime Databaseを作成し、`katatanao.github.io` を承認済みドメインに追加しています。公開ページは、合言葉でのアクセス設定が済むまで端末版として使います。
+
+- `js/firebase-config.js` の `journalFirebaseConfig` に、ウェブアプリの設定とRealtime DatabaseのURLを入れています。
+- `database.rules.json` を反映しています。データを読み書きできるのは、Firebase Authenticationで認証され、Realtime Databaseで `/members/<ユーザーID>` が真偽値の `true` に設定された利用者です。Firebase CLIでルールを更新する場合は `firebase deploy --only database --project miyakojima-journal` を実行します。
+- 合言葉で認証できるようにしたら、許可された利用者で読み書きできることを確かめてから `js/firebase-config.js` の `journalFirebaseEnabled` を `true` にし、GitHub Pagesに反映します。
+
+共有版への切り替え後、引き継ぐデータがこのブラウザにある場合は、初回に「この端末のデータを取り込む」を選びます。別の端末のJSONを使う場合は「控えから復元」を選びます。「この端末の控えを保存」から以前の端末版のデータも書き出せます。事前にふたりで引き継ぐ控えを決めてください。
 
 保存するのは予定、予約状況、予算、チェックリスト、メモです。端末版で登録した写真は、共有版への取り込み時に省かれます。公開ページの初期データと画像は、GitHubリポジトリから参照できます。
 

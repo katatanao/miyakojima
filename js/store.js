@@ -1,7 +1,8 @@
 'use strict';
 const key = 'miyako-journal-2027-v1';
 const localServer = document.documentElement.hasAttribute('data-shared');
-const firebaseEnabled = !localServer && location.protocol !== 'file:' && Boolean(journalFirebaseConfig);
+const firebaseEnabled = !localServer && location.protocol !== 'file:' &&
+  typeof journalFirebaseEnabled !== 'undefined' && journalFirebaseEnabled && Boolean(journalFirebaseConfig);
 const editConflict = 'もう一方が先に保存しました。最新版を確認してから編集し直してください。';
 function initial() {
   const events = itinerary.map((entries, day) => entries.map(([time,name,place='',r=''], index) => ({

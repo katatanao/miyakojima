@@ -1,5 +1,8 @@
 'use strict';
 
+// 合言葉でのアクセス設定が済むまで、公開ページは端末版で動かす。
+const journalFirebaseEnabled = false;
+
 // Firebase コンソールのウェブアプリ設定。データへのアクセスは Database Rules で制御する。
 const journalFirebaseConfig = {
   apiKey: 'AIzaSyDVPtaCFIKxryUXJ-RN1HQVMCTDW0nhD-s',
