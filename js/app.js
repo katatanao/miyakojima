@@ -1,0 +1,296 @@
+'use strict';
+
+const app = document.querySelector('#app');
+const dlg = document.querySelector('#dlg');
+const nav = document.querySelector('#nav');
+const notice = document.querySelector('#notice');
+const pages = [
+  ['home', 'ホーム', 'M2 11l10-8 10 8 M5 9v12h5v-6h4v6h5V9'],
+  ['schedule', '日程', 'M3 5h18v16H3z M3 10h18 M7 2v6 M17 2v6'],
+  ['map', '地図', 'M12 22s8-9 8-14A8 8 0 004 8c0 5 8 14 8 14z M15 9a3 3 0 11-6 0 3 3 0 016 0'],
+  ['budget', '予算', 'M3 6h17v14H3z M3 6l14-4v4 M15 11h6v5h-6z'],
+  ['prep', '準備', 'M5 4h14v18H5z M9 2h6v4H9z M8 13l3 3 5-6']
+];
+const statuses = ['予定','候補','当日判断','未定','店舗未定','未予約','実施決定・未予約','予約済み','キャンセル'];
+let page = 'home';
+let day = 0;
+
+const yen = value => value.toLocaleString('ja-JP') + '円';
+const direction = place => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(place);
+const statusOf = event => event.r ? journal.state.rs[event.r].status : event.status;
+
+// Bind the HTML templates using DOM properties; user text is always plain text.
+function bind(node, values) {
+  if (node.hasAttribute('data-each')) {
+    const items = values[node.dataset.each];
+    node.removeAttribute('data-each');
+    for (const item of items) {
+      const copy = node.cloneNode(true);
+      node.before(copy);
+      bind(copy, item);
+    }
+    node.remove();
+    return;
+  }
+  if (node.dataset.if && !values[node.dataset.if]) {
+    node.remove();
+    return;
+  }
+  if (node.dataset.text) node.textContent = values[node.dataset.text] ?? '';
+  if (node.dataset.checked) node.checked = !!values[node.dataset.checked];
+  if (node.dataset.bindAction) {
+    const [action, ...args] = values[node.dataset.bindAction];
+    node.dataset.act = action;
+    node.dataset.args = JSON.stringify(args);
+  }
+  for (const attribute of Array.from(node.attributes)) {
+    if (attribute.name.startsWith('data-attr-')) {
+      node.setAttribute(attribute.name.slice(10), values[attribute.value]);
+    }
+  }
+  if (values.active && node.matches('button[data-bind-action]')) {
+    node.classList.add('active');
+    node.setAttribute('aria-current', 'true');
+  }
+  for (const child of Array.from(node.children)) bind(child, values);
+}
+
+function view(id, values = {}) {
+  const fragment = document.getElementById(id).content.cloneNode(true);
+  for (const node of Array.from(fragment.children)) bind(node, values);
+  return fragment;
+}
+
+function dayLinks() {
+  return chapters.map((title, index) => ({
+    title, label: 'Day ' + (index + 1), action: ['day', index], active: index === day
+  }));
+}
+
+function homeModel() {
+  const today = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date());
+  const daysLeft = Math.round((Date.parse('2027-06-29') - Date.parse(today)) / 86400000);
+  const traveling = daysLeft <= 0 && daysLeft >= -3;
+  return {
+    countdown: daysLeft > 0 ? '出発まで あと' + daysLeft + '日' : traveling ? '今日は Day ' + (1 - daysLeft) : '旅の思い出',
+    today: traveling && ['schedule', -daysLeft],
+    progress: '準備・確認　' + tasks.filter((_, i) => journal.state.checks['予約・確認' + i]).length + ' / ' + tasks.length,
+    days: dayLinks().map((d, i) => ({...d, active: false, action: ['schedule', i]}))
+  };
+}
+
+function mapModel() {
+  const stops = journal.state.events[day].filter(e => e.place).map(e => ({...e, url: direction(e.place)}));
+  const visits = [...new Set(stops.map(e => e.place))].filter(p => !['伊丹空港','那覇空港'].includes(p));
+  let route = '';
+  if (visits.length > 1) {
+    const params = new URLSearchParams({api: 1, travelmode: 'driving', origin: visits[0], destination: visits.at(-1)});
+    if (visits.length > 2) params.set('waypoints', visits.slice(1,-1).join('|'));
+    route = 'https://www.google.com/maps/dir/?' + params;
+  }
+  return {stops, route, places: places.filter(p => p.day === day + 1 || p.day === 0)};
+}
+
+function budgetModel() {
+  const state = journal.state;
+  const sum = list => list.reduce((n, item) => n + (item.actual ?? item.plan), 0);
+  const total = sum(state.budget);
+  const booked = sum(state.budget.filter(item => item.group === 'パック'));
+  const groups = [...new Set(state.budget.map(item => item.group))].map(group => {
+    const items = state.budget.map((item, index) => ({...item, action: ['cost', index],
+      amounts: '予定 ' + yen(item.plan) + ' ／ 実績 ' + (item.actual === null ? '未入力' : yen(item.actual))
+    })).filter(item => item.group === group);
+    return {label: group + '　' + yen(sum(items)), items};
+  });
+  return {
+    groups, total: yen(total), amount: total, target: state.target, remaining: yen(state.target-total),
+    limitRemaining: yen(state.limit-total), booked: yen(booked), other: yen(total-booked),
+    paid: yen(state.budget.reduce((n,item) => n+(item.actual??0),0)),
+    extras: extra.map(([name,price]) => ({name,action:['cost',-1,name,price]}))
+  };
+}
+
+const models = {
+  home: homeModel, map: mapModel, budget: budgetModel,
+  schedule: () => ({
+    title: titles[day], date: dates[day], image: day === 2 ? 'assets/turtle.webp' : 'assets/sea.webp', rain: rains[day],
+    events: journal.state.events[day].map(e => ({...e, status: statusOf(e), action: ['event', e.id]}))
+  }),
+  book: () => ({items: Object.entries(reservations).map(([id,[name,,description,url]]) => ({
+    name, description, url, ...journal.state.rs[id], action: ['reserve', id],
+    flights: id === 'flight' ? flights.map(label => ({label})) : []
+  }))}),
+  prep: () => ({groups: Object.entries(journal.state.lists).map(([name, entries]) => ({
+    name, action: ['addcheck',name], items: entries.map((label,i) => ({
+      name: label, key: name+i, done: journal.state.checks[name+i]
+    }))
+  }))}),
+  memory: () => ({date: dates[day], photo: journal.state.mem[day].photo, note: journal.state.mem[day].note || 'この日覚えておきたいことを、一言から。'})
+};
+
+function render() {
+  app.replaceChildren();
+  if (['schedule','map','memory'].includes(page)) app.append(view('tabs', {days: dayLinks()}));
+  app.append(view(page, models[page]()));
+  nav.replaceChildren(...pages.map(([id,label,icon]) => view('nav-item', {label,icon,active:page===id,action:['go',id]})));
+}
+
+function go(destination, index = day) {
+  page = destination;
+  day = index;
+  dlg.close();
+  notice.textContent = '';
+  render();
+  window.scrollTo(0,0);
+}
+
+function modal(title, template, values = {}) {
+  document.querySelector('#dialog-title').textContent = title;
+  document.querySelector('#dialog-content').replaceChildren(view(template, values));
+  if (!dlg.open) dlg.showModal();
+}
+
+function editForm(title, template, values, save) {
+  modal(title, template, values);
+  const form = dlg.querySelector('form');
+  const status = form.elements.namedItem('status');
+  if (status) for (const value of statuses) status.add(new Option(value,value));
+  for (const input of form.elements) {
+    if (input.name && input.name in values && !['checkbox','file'].includes(input.type)) {
+      input.value = values[input.name] ?? '';
+    }
+  }
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    if (data.name !== undefined && !data.name.trim()) return alert('項目名を入力してください。');
+    await save(data);
+  };
+}
+
+async function change(edit) {
+  if (journal.busy) return;
+  try {
+    await journal.update(edit);
+    dlg.close();
+    render();
+    notice.textContent = '保存しました。';
+  } catch (error) {
+    dlg.close();
+    render();
+    notice.textContent = error.name === 'QuotaExceededError' ? '容量不足のため保存できません。写真を減らしてください。' : error.message;
+  }
+}
+
+function editEvent(id) {
+  const old = journal.state.events[day].find(e => e.id === id) || {time:'12:00',name:'',place:'',r:'',note:'',status:'予定'};
+  const info = reservations[old.r];
+  editForm(id?'予定の詳細':'予定を追加', 'event-form', {
+    ...old,status:statusOf(old),description:info?.[2],url:info?.[3],map:old.place && direction(old.place),remove:id && ['deleteEvent',id]
+  }, data => change(state => {
+    const events = state.events[day];
+    const entry = {...old,...data,id:id || 'e'+Date.now()};
+    if (old.r) state.rs[old.r].status = data.status;
+    if (id) events[events.findIndex(e => e.id === id)] = entry;
+    else events.push(entry);
+    events.sort((a,b) => a.time.localeCompare(b.time));
+  }));
+}
+
+function editCost(index, name = '', plan = 0) {
+  const item = journal.state.budget[index] || {name,plan,actual:null,group:'追加'};
+  editForm('旅費を編集','cost-form',{...item,remove:index>=0 && item.group==='追加' && ['delCost',index]}, data => change(state => {
+    const updated = {...item,name:data.name.trim(),plan:Number(data.plan),actual:data.actual===''?null:Number(data.actual)};
+    if (index < 0) state.budget.push(updated);
+    else state.budget[index] = updated;
+  }));
+}
+
+async function photoData(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1,960 / Math.max(bitmap.width,bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width*scale);
+  canvas.height = Math.round(bitmap.height*scale);
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close();
+  return canvas.toDataURL('image/jpeg',0.7);
+}
+
+function menu() {
+  modal('しおりの目次','menu-view',{
+    items:[...pages,['book','予約一覧'],['memory','旅の記録']].map(([id,label]) => ({label,action:['go',id]})),
+    storage:journal.shared?'ふたりの共有版。接続中の変更は共有先に保存します。':'端末版。変更はこのブラウザに保存します。定期的に控えを保存してください。'
+  });
+}
+
+function backup() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({version:1,state:journal.state})],{type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'miyako-backup.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),5000);
+}
+
+function restore() {
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = '.json';
+  picker.onchange = async () => {
+    try {
+      const data = JSON.parse(await picker.files[0].text());
+      if (data.version !== 1 || !valid(data.state)) throw Error();
+      if (confirm('現在の内容を控えの内容に置き換えますか？')) await change(state => Object.assign(state,data.state));
+    } catch { alert('このしおりの控えを選んでください。'); }
+  };
+  picker.click();
+}
+
+const actions = {
+  go, day:index=>go(page,index), schedule:index=>go('schedule',index), close:()=>dlg.close(),
+  event:editEvent, cost:editCost, backup, restore,
+  reserve:id=>editForm(reservations[id][0],'reservation-form',journal.state.rs[id],data=>change(state=>{state.rs[id]=data;})),
+  limits:()=>editForm('目標・上限','limit-form',journal.state,data=>{
+    if (+data.limit < +data.target) return alert('上限は目標額以上にしてください。');
+    return change(state=>{state.target=+data.target;state.limit=+data.limit;});
+  }),
+  addcheck:group=>editForm(group,'check-form',{},data=>change(state=>state.lists[group].push(data.name.trim()))),
+  deleteEvent:id=>{if(confirm('この予定を削除しますか？')) change(state=>{state.events[day]=state.events[day].filter(e=>e.id!==id);});},
+  delCost:index=>{if(confirm('この追加費用を取り消しますか？')) change(state=>state.budget.splice(index,1));},
+  memedit:()=>editForm('思い出を編集','memory-form',journal.state.mem[day],async data=>{
+    let photo = data.remove ? '' : journal.state.mem[day].photo || '';
+    try { if (data.pic?.size) photo = await photoData(data.pic); }
+    catch { return alert('写真を読み込めません。JPEGまたはPNGをお試しください。'); }
+    await change(state=>{state.mem[day]={note:data.note,photo};});
+  })
+};
+
+document.addEventListener('click',event=>{
+  const button = event.target.closest('[data-act],[data-go]');
+  if (button?.dataset.go) go(button.dataset.go);
+  else if (button && Object.hasOwn(actions,button.dataset.act)) actions[button.dataset.act](...JSON.parse(button.dataset.args||'[]'));
+});
+document.addEventListener('change',event=>{
+  if (event.target.matches('[data-check]')) {
+    const {checked,dataset} = event.target;
+    change(state=>{state.checks[dataset.check]=checked;});
+  }
+});
+document.querySelector('#menu').onclick = menu;
+
+async function start() {
+  try { await journal.load(); } catch (error) { notice.textContent = error.message; }
+  render();
+  if (journal.shared) setInterval(async ()=>{
+    if (document.hidden || dlg.open || journal.busy) return;
+    const revision = journal.revision;
+    try {
+      await journal.load();
+      if (revision!==journal.revision && !dlg.open) render();
+    } catch { notice.textContent='共有先に接続できません。'; }
+  },15000);
+}
+start();

@@ -1,0 +1,5 @@
+/.env
+/.env.*
+/journal.sqlite*
+/miyako-backup*.json
+__pycache__/

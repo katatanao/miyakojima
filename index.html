@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3eb">
+  <title>ふたりの宮古島｜新婚旅行のしおり</title>
+  <link rel="stylesheet" href="css/journal.css">
+  <script defer src="js/trip-data.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+<header>
+  <strong>MIYAKOJIMA <em>/</em> HONEYMOON</strong>
+  <button id="menu" aria-label="メニュー">☰</button>
+</header>
+<div id="notice" class="notice" role="status"></div>
+<main id="app"></main>
+<nav aria-label="メインメニュー" id="nav"></nav>
+<dialog id="dlg">
+  <h2 id="dialog-title"></h2>
+  <div id="dialog-content"></div>
+  <div class="actions"><button type="button" data-act="close">閉じる</button></div>
+</dialog>
+
+<template id="nav-item">
+  <button data-bind-action="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path data-attr-d="icon"></path></svg><span data-text="label"></span></button>
+</template>
+<template id="home">
+  <div class="cover">
+    <img src="assets/sea.webp" alt="波打ち際と宮古ブルーの海のイメージ">
+    <div class="plate"><h1>ふたりの宮古島</h1><p class="en">2027.06.29 — 07.02</p></div>
+  </div>
+  <div class="pad homebody">
+    <section class="days"><button class="chapter" data-each="days" data-bind-action="action"><i data-text="label"></i><bdi data-text="title"></bdi><span>›</span></button></section>
+    <section><p class="eyebrow">伊丹発　／　3泊4日　／　ふたり旅</p><h2 data-text="countdown"></h2>
+      <div class="actions"><button data-if="today" data-bind-action="today">今日の予定</button><button data-go="book">予約一覧</button><button data-go="memory">旅の記録</button></div>
+      <small data-text="progress"></small>
+    </section>
+  </div>
+</template>
+<template id="tabs">
+  <div class="tabbar"><button data-each="days" data-bind-action="action" data-text="label"></button></div>
+</template>
+<template id="schedule">
+  <div class="pad"><div class="en" data-text="date"></div><h1 data-text="title"></h1></div>
+  <img class="photo" data-attr-src="image" alt="海のイメージ">
+  <div class="pad"><small>航空便と貸出予約を除き、時刻は目安です</small>
+    <button class="row" data-each="events" data-bind-action="action"><time data-text="time"></time><span><bdi data-text="name"></bdi><small class="status" data-text="status"></small></span></button>
+    <div class="actions"><button data-act="event">＋ 予定を追加</button><button data-go="map">この日の地図</button><button data-go="memory">思い出を残す</button></div>
+    <details><summary>雨の日の過ごし方</summary><p data-text="rain"></p></details>
+  </div>
+</template>
+<template id="book">
+  <div class="pad"><div class="en">RESERVATIONS</div><h1>予約一覧</h1>
+    <details data-each="items"><summary><span data-text="name"></span>　<small class="status" data-text="status"></small></summary>
+      <p data-text="description"></p><p data-each="flights" data-text="label"></p><p data-text="note"></p>
+      <div class="actions"><a data-if="url" data-attr-href="url" target="_blank" rel="noopener noreferrer">施設・予約先</a><button data-bind-action="action">状態・メモを編集</button></div>
+    </details>
+  </div>
+</template>
+<template id="map">
+  <div class="pad"><div class="en">ISLAND GUIDE</div><h1>この日の地図</h1>
+    <a data-if="route" data-attr-href="route" target="_blank" rel="noopener noreferrer">主な立ち寄り先の車ルート</a>
+    <p class="sub">所要時間・交通状況は地図で確認できます。</p>
+    <div class="box" data-each="stops"><time data-text="time"></time>　<span data-text="name"></span><div><a data-attr-href="url" target="_blank" rel="noopener noreferrer">地図で行き先を開く</a></div></div>
+    <h2>施設・観光情報</h2><small>案内確認日 2026/12/8。2027年の営業日・料金は出発前に再確認してください。</small>
+    <details data-each="places"><summary data-text="name"></summary><p data-text="note"></p><a data-attr-href="url" target="_blank" rel="noopener noreferrer">公式情報</a></details>
+  </div>
+</template>
+<template id="budget">
+  <div class="pad"><div class="en">BUDGET</div><h1>ふたりの旅費</h1>
+    <div class="eyebrow">想定総額 · 2人分</div><div class="money" data-text="total"></div><progress data-attr-value="amount" data-attr-max="target"></progress>
+    <p>目標まで <span data-text="remaining"></span>　／　上限まで <span data-text="limitRemaining"></span></p>
+    <p class="sub">予約済みパック・宿泊 <span data-text="booked"></span><br>それ以外の費用 <span data-text="other"></span>　／　入力済み実績 <span data-text="paid"></span></p>
+    <button data-act="limits">目標・上限を編集</button><h2>予算と実績</h2><small>実績を入力した項目は、その金額で見込みを計算します。</small>
+    <details data-each="groups"><summary data-text="label"></summary><div class="box" data-each="items"><span data-text="name"></span><br><small data-text="amounts"></small>　<button data-bind-action="action">編集</button></div></details>
+    <h2>追加費用</h2><p class="sub">採用した候補のみ計上します。</p>
+    <div class="chips"><button data-each="extras" data-bind-action="action" data-text="name"></button><button data-act="cost" data-args="[-1]">自由に追加</button></div>
+  </div>
+</template>
+<template id="prep">
+  <div class="pad"><div class="en">BEFORE THE TRIP</div><h1>旅の準備</h1>
+    <section data-each="groups"><h2 data-text="name"></h2><label class="check" data-each="items"><input type="checkbox" data-attr-data-check="key" data-checked="done"><span data-text="name"></span></label><button data-bind-action="action">項目を追加</button></section>
+  </div>
+</template>
+<template id="memory">
+  <div class="pad"><div class="en" data-text="date"></div><h1>ふたりの旅の記録</h1><img class="mem" data-if="photo" data-attr-src="photo" alt="この日の思い出"><p data-text="note"></p><button data-act="memedit">写真・一言を編集</button></div>
+</template>
+<template id="menu-view">
+  <div class="chips"><button data-each="items" data-bind-action="action" data-text="label"></button></div>
+  <p class="sub" data-text="storage"></p><button data-act="backup">データの控えを保存</button> <button data-act="restore">控えから復元</button>
+</template>
+
+<!-- 入力項目と制約はフォーム側が所有し、JS が既存値と保存処理を結び付ける。 -->
+<template id="event-form">
+  <form><p data-if="description" data-text="description"></p><div class="actions"><a data-if="url" data-attr-href="url" target="_blank" rel="noopener noreferrer">公式・予約先</a><a data-if="map" data-attr-href="map" target="_blank" rel="noopener noreferrer">地図</a></div>
+    <label class="field">時刻<input name="time" type="time" required></label><label class="field">予定<input name="name" required></label>
+    <label class="field">地図で開く場所<input name="place"></label><label class="field">状態<select name="status"></select></label><label class="field">メモ<textarea name="note"></textarea></label>
+    <button type="button" data-if="remove" data-bind-action="remove">この予定を削除</button><button class="primary">保存</button>
+  </form>
+</template>
+<template id="cost-form">
+  <form><label class="field">項目名<input name="name" required></label><label class="field">予定額（円）<input name="plan" type="number" min="0" max="99999999" required></label>
+    <label class="field">実績額（未入力は空欄）<input name="actual" type="number" min="0" max="99999999"></label>
+    <button type="button" data-if="remove" data-bind-action="remove">追加費用を取り消す</button><button class="primary">保存</button>
+  </form>
+</template>
+<template id="reservation-form"><form><label class="field">状態<select name="status"></select></label><label class="field">メモ<textarea name="note"></textarea></label><button class="primary">保存</button></form></template>
+<template id="check-form"><form><label class="field">項目名<input name="name" required></label><button class="primary">保存</button></form></template>
+<template id="limit-form"><form><label class="field">目標予算<input name="target" type="number" min="1" required></label><label class="field">予算上限<input name="limit" type="number" min="1" required></label><button class="primary">保存</button></form></template>
+<template id="memory-form"><form><label class="field">メモ<textarea name="note"></textarea></label><label class="field">この日の写真<input name="pic" type="file" accept="image/*"></label><label><input type="checkbox" name="remove"> 写真を外す</label><p><button class="primary">保存</button></p></form></template>
+</body></html>
