@@ -534,3 +534,24 @@ const rains = [
   "海のツアーは催行会社に確認。中止ならホテルでの読書・カフェと客室ディナー。",
   "朝のプールを室内での朝食と荷造りに変更。お土産の時間に余裕を。"
 ];
+
+
+// Editorial photographs follow the day order. These are outside editable travel data.
+const dayPhotos = [
+  {src: 'assets/miyako-airport.webp', alt: '花と緑に囲まれた宮古空港の赤瓦のターミナル'},
+  {src: 'assets/kurima-coast.webp', alt: '来間島から望む青い海と与那覇前浜の白砂'},
+  {src: 'assets/turtle.webp', alt: '海中を泳ぐウミガメのイメージ'},
+  {src: 'assets/comfort-cottage.webp', alt: 'ザ・リスケープのコンフォートコテージから窓越しに見る庭'}
+];
+
+// 写真は時刻や表示順に依存しない予定IDに割り当てる。
+const eventPhotos = {
+  '0-4': {...dayPhotos[0], caption: '宮古空港に到着'},
+  '0-6': {src: 'assets/irabu-bridge.webp', alt: '宮古ブルーの海を渡る伊良部大橋', caption: '伊良部大橋'},
+  '1-3': {...dayPhotos[1], caption: '来間島の海'},
+  '1-6': {...dayPhotos[3], caption: '今日からコテージへ'},
+  '2-1': {...dayPhotos[2], caption: '水中で過ごす朝'},
+  '2-4': {...dayPhotos[3], caption: 'コテージでひと休み'},
+  '3-1': {...dayPhotos[3], caption: '最後の朝'},
+  '3-6': {...dayPhotos[0], caption: '宮古空港へ'}
+};

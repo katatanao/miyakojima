@@ -36,6 +36,10 @@ function bind(node, values) {
     node.remove();
     return;
   }
+  if (node.dataset.part) {
+    node.replaceChildren(view(node.dataset.part, values));
+    return;
+  }
   if (node.dataset.text) node.textContent = values[node.dataset.text] ?? '';
   if (node.dataset.checked) node.checked = !!values[node.dataset.checked];
   if (node.dataset.bindAction) {
@@ -61,9 +65,9 @@ function view(id, values = {}) {
   return fragment;
 }
 
-function dayLinks() {
+function dayLinks(action = 'day') {
   return chapters.map((title, index) => ({
-    title, label: 'Day ' + (index + 1), action: ['day', index], active: index === day
+    date: dates[index], title, label: 'Day ' + (index + 1), action: [action, index], active: action === 'day' && index === day
   }));
 }
 
@@ -72,12 +76,13 @@ function homeModel() {
     timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
   }).format(new Date());
   const daysLeft = Math.round((Date.parse('2027-06-29') - Date.parse(today)) / 86400000);
+  const checklist = journal.state.lists['予約・確認'] || [];
   const traveling = daysLeft <= 0 && daysLeft >= -3;
   return {
     countdown: daysLeft > 0 ? '出発まで あと' + daysLeft + '日' : traveling ? '今日は Day ' + (1 - daysLeft) : '旅の思い出',
     today: traveling && ['schedule', -daysLeft],
-    progress: '準備・確認　' + tasks.filter((_, i) => journal.state.checks['予約・確認' + i]).length + ' / ' + tasks.length,
-    days: dayLinks().map((d, i) => ({...d, active: false, action: ['schedule', i]}))
+    progress: '準備・確認　' + checklist.filter((_, i) => journal.state.checks['予約・確認' + i]).length + ' / ' + checklist.length,
+    days: dayLinks('schedule')
   };
 }
 
@@ -90,7 +95,7 @@ function mapModel() {
     if (visits.length > 2) params.set('waypoints', visits.slice(1,-1).join('|'));
     route = 'https://www.google.com/maps/dir/?' + params;
   }
-  return {stops, route, places: places.filter(p => p.day === day + 1 || p.day === 0)};
+  return {stops, route, dayLabel: 'Day ' + (day + 1), chapter: chapters[day], places: places.filter(p => p.day === day + 1 || p.day === 0)};
 }
 
 function budgetModel() {
@@ -105,28 +110,59 @@ function budgetModel() {
     return {label: group + '　' + yen(sum(items)), items};
   });
   return {
-    groups, total: yen(total), amount: total, target: state.target, remaining: yen(state.target-total),
+    groups, total: yen(total), amount: total, target: state.target, targetLabel: yen(state.target), remaining: yen(state.target-total),
     limitRemaining: yen(state.limit-total), booked: yen(booked), other: yen(total-booked),
     paid: yen(state.budget.reduce((n,item) => n+(item.actual??0),0)),
     extras: extra.map(([name,price]) => ({name,action:['cost',-1,name,price]}))
   };
 }
 
+function preparationModel() {
+  const groups = Object.entries(journal.state.lists).map(([name, entries]) => ({
+    name,
+    action: ['addcheck', name],
+    items: entries.map((label, index) => {
+      const key = name + index;
+      return {name: label, key, done: Boolean(journal.state.checks[key])};
+    })
+  }));
+  const reservations = groups.filter(group => group.name === '予約・確認');
+  const pending = reservations[0]?.items.filter(item => !item.done).length ?? 0;
+  return {
+    reservations, packing: groups.filter(group => group.name !== '予約・確認'),
+    outstanding: '未完了 ' + pending + '件'
+  };
+}
+
+function eventIcon(name) {
+  if (/食|ランチ|しゃぶ|居酒屋/.test(name)) return 'M5 3v6q3 4 6 0V3 M8 3v18 M18 3v18 M18 3q-6 5-3 10h3';
+  if (/プール|ビーチ|シュノーケリング/.test(name)) return 'M2 9q3-4 6 0t6 0t6 0 M2 15q3-4 6 0t6 0t6 0';
+  if (/空港.*(出発|到着)/.test(name)) return 'M2 13l8-3 5-7 2 1-3 7 6 4-1 2-7-2-5 4-1-1 3-5z';
+  if (/星空|晩酌|BAR/.test(name)) return 'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z';
+  if (/カフェ/.test(name)) return 'M4 7h12v6a6 6 0 01-12 0z M16 8h2a3 3 0 010 6h-2 M3 21h15';
+  if (/ホテル|チェック/.test(name)) return pages[0][2];
+  return pages[2][2];
+}
+
+function scheduleModel() {
+  const [date, weekday] = dates[day].split(' ');
+  return {
+    title: titles[day], stampDate: date.replace('.', '/'), weekday, dayLabel: 'Day ' + (day + 1), rain: rains[day],
+    events: journal.state.events[day].map(event => ({
+      ...event, ...eventPhotos[event.id], icon: eventIcon(event.name),
+      status: statusOf(event), action: ['event', event.id]
+    }))
+  };
+}
+
 const models = {
   home: homeModel, map: mapModel, budget: budgetModel,
-  schedule: () => ({
-    title: titles[day], date: dates[day], image: day === 2 ? 'assets/turtle.webp' : 'assets/sea.webp', rain: rains[day],
-    events: journal.state.events[day].map(e => ({...e, status: statusOf(e), action: ['event', e.id]}))
-  }),
+  schedule: scheduleModel,
   book: () => ({items: Object.entries(reservations).map(([id,[name,,description,url]]) => ({
     name, description, url, ...journal.state.rs[id], action: ['reserve', id],
     flights: id === 'flight' ? flights.map(label => ({label})) : []
   }))}),
-  prep: () => ({groups: Object.entries(journal.state.lists).map(([name, entries]) => ({
-    name, action: ['addcheck',name], items: entries.map((label,i) => ({
-      name: label, key: name+i, done: journal.state.checks[name+i]
-    }))
-  }))}),
+  prep: preparationModel,
   memory: () => ({date: dates[day], photo: journal.state.mem[day].photo, note: journal.state.mem[day].note || 'この日覚えておきたいことを、一言から。'})
 };
 

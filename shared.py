@@ -16,10 +16,14 @@ ASSETS = {
         ('js/trip-data.js', 'text/javascript; charset=utf-8'),
         ('js/store.js', 'text/javascript; charset=utf-8'),
         ('js/app.js', 'text/javascript; charset=utf-8'),
-        ('assets/sea.webp', 'image/webp'),
-        ('assets/turtle.webp', 'image/webp')
+
     ]
 }
+# Only packaged images are exposed; database and source files stay private.
+ASSETS.update({
+    '/assets/' + path.name: ('assets/' + path.name, 'image/webp')
+    for path in (ROOT / 'assets').glob('*.webp') if path.is_file() and not path.is_symlink()
+})
 DB = ROOT / 'journal.sqlite'
 ACCOUNTS = {}
 for index in (1, 2):
