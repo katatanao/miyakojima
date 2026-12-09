@@ -65,6 +65,7 @@ a {
   outline-offset: 3px;
 }
 
+/* リンクとボタンで共通の寸法を使い、操作の種類ごとに色だけを切り替える。 */
 .action {
   appearance: none;
   display: inline-flex;

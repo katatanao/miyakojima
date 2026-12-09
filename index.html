@@ -8,7 +8,9 @@
     <link rel="stylesheet" href="css/design-system.css" />
     <link rel="stylesheet" href="css/journal.css" />
     <script defer src="js/firebase-config.js"></script>
+    <script defer src="js/journal-data.js"></script>
     <script defer src="js/store.js"></script>
+    <script defer src="js/journal-view.js"></script>
     <script defer src="js/app.js"></script>
   </head>
   <body>
@@ -341,10 +343,9 @@
         <span class="sheet-label" lang="en">Travel Journal</span>
         <small data-text="date"></small>
         <h1>ふたりの旅の記録</h1>
-        <img class="mem" data-if="photo" data-attr-src="photo" alt="この日の思い出" />
         <p data-text="note"></p>
         <div class="actions">
-          <button class="action primary" data-act="memedit" data-text="editLabel"></button>
+          <button class="action primary" data-act="memedit">一言を編集</button>
         </div>
       </div>
     </template>
@@ -519,7 +520,7 @@
           予算上限
           <input name="limit" type="number" min="1" required />
         </label>
-        <button class="action primary">保存</button>
+        <button class="action primary" type="submit">保存</button>
       </form>
     </template>
     <template id="memory-form">
@@ -528,15 +529,7 @@
           メモ
           <textarea name="note"></textarea>
         </label>
-        <label class="field" data-if="allowPhoto">
-          この日の写真
-          <input name="pic" type="file" accept="image/*" />
-        </label>
-        <label data-if="allowPhoto">
-          <input type="checkbox" name="remove" />
-          写真を外す
-        </label>
-        <p><button class="action primary">保存</button></p>
+        <p><button class="action primary" type="submit">保存</button></p>
       </form>
     </template>
   </body>

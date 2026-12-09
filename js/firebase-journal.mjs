@@ -38,6 +38,7 @@ export function connectFirebaseJournal(config) {
       onValue(sharedJournal, (snapshot) => callback(snapshot.val()), onError),
 
     async save(revision, state) {
+      // 更新番号が先に進んでいたら、書き込まず最新版を画面に戻す。
       const snapshot = await get(sharedJournal);
       const record = snapshot.val();
       if ((record?.rev ?? 0) !== revision) return { committed: false, record };
@@ -49,6 +50,7 @@ export function connectFirebaseJournal(config) {
           if (current && current.rev !== revision) return;
           return { rev: revision + 1, state };
         },
+        // サーバーが受け付けるまで、共有画面に未確定の内容を表示しない。
         { applyLocally: false }
       );
       return { committed: result.committed, record: result.snapshot.val() };

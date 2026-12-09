@@ -51,10 +51,6 @@ h3 {
   line-height: 1.35;
   letter-spacing: 0.055em;
 }
-h1 {
-  font-size: clamp(27px, 4vw, 42px);
-  margin: 0.15em 0 0.45em;
-}
 h2 {
   font-size: clamp(18px, 2vw, 24px);
   margin: 20px 0 12px;
@@ -68,22 +64,12 @@ small {
   font-size: 0.875rem;
   color: var(--muted);
 }
-.cover,
-.pad,
-.guide-lead,
-.guide-detail,
-.scene,
-.guide-heading,
-.days,
-.departure {
-  background: var(--paper);
-}
 .cover-grid {
   display: grid;
   grid-template-columns: minmax(90px, 0.9fr) minmax(140px, 1.2fr);
   align-items: center;
-  gap: clamp(12px, 4vw, 60px);
-  padding: 20px 0;
+  gap: 16px;
+  padding: 12px 0;
 }
 .cover figure {
   text-align: center;
@@ -93,8 +79,6 @@ small {
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 50%;
-}
-.cover img {
   width: min(100%, 188px);
   margin: auto;
   object-position: 61% 52%;
@@ -106,8 +90,6 @@ small {
   margin-top: 6px;
 }
 .trip-facts div {
-  padding-left: 10px;
-  border-left: 2px solid var(--rule);
   margin: 7px 0;
 }
 .trip-facts dt {
@@ -117,10 +99,11 @@ small {
 }
 .trip-facts dd {
   font-weight: 700;
+  font-size: 15px;
 }
-.date-line dd {
+.trip-facts .date-line dd {
   color: var(--teal);
-  font-size: clamp(18px, 2.5vw, 30px);
+  font-size: 19px;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -138,13 +121,6 @@ small {
   margin: 0 5px;
   color: var(--rule);
 }
-.pad,
-.guide-lead,
-.guide-detail,
-.days,
-.departure {
-  padding: var(--inset);
-}
 .pad.homebody {
   padding: 0;
   background: transparent;
@@ -154,13 +130,13 @@ small {
 .days h2,
 .guide-lead > h2:first-child,
 .guide-detail > h2:first-child {
-  border-bottom: 2px solid var(--teal);
+  border-bottom: 2px solid var(--bright);
   padding-bottom: 9px;
   margin: 0 0 10px;
 }
 .chapter {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
   border: 0;
   border-radius: 0;
@@ -177,9 +153,7 @@ time,
   font-variant-numeric: tabular-nums;
 }
 .chapter i {
-  font:
-    italic 600 16px Georgia,
-    serif;
+  font: 700 15px system-ui;
   color: var(--teal);
   white-space: nowrap;
 }
@@ -219,8 +193,8 @@ time,
 .tabbar {
   display: flex;
   gap: 2px;
-  border-bottom: 1px solid var(--teal);
-  margin-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 25px;
 }
 .tabbar button {
   flex: 1;
@@ -242,9 +216,6 @@ time,
 .status {
   color: var(--muted);
   font-size: 0.875rem;
-}
-.guide-heading {
-  border-left: 4px solid var(--teal);
 }
 .spot {
   width: clamp(80px, 15vw, 124px);
@@ -373,10 +344,6 @@ details p {
 }
 .check-row + button {
   margin-top: 12px;
-}
-.mem {
-  max-width: 100%;
-  max-height: 360px;
 }
 nav {
   position: fixed;
@@ -586,18 +553,12 @@ bdi {
   .trip-facts .date-line {
     flex: 1.6;
   }
-  .date-line br {
-    display: none;
-  }
   .homebody .departure {
     align-self: start;
   }
-  .cover {
-    margin-top: 14px;
-  }
 }
 
-/* Shared journal sheets: headings sit on the paper edge. */
+/* 見出しと日付のラベルを紙面の縁に重ねるため、各紙面を配置の基準にする。 */
 .cover,
 .days,
 .departure,
@@ -683,44 +644,11 @@ h1,
     text-underline-offset: 3px;
   }
 }
-.cover-grid {
-  padding: 12px 0;
-  gap: 16px;
-}
-.trip-facts div {
-  border: 0;
-  padding-left: 0;
-}
-.trip-facts dd {
-  font-size: 15px;
-}
-.trip-facts .date-line dd {
-  font-size: 19px;
-}
-.date-line br {
-  display: none;
-}
-.chapter i {
-  font: 700 15px system-ui;
-}
-.chapter {
-  align-items: center;
-}
 .chapter:hover,
 .event:hover {
   background: #f1f8f7;
 }
-.days h2,
-.guide-lead > h2:first-child,
-.guide-detail > h2:first-child {
-  border-color: var(--bright);
-}
-.tabbar {
-  margin-bottom: 25px;
-  border-color: var(--rule);
-}
 .guide-heading {
-  border: 0;
   margin: 10px 0 18px;
   display: flex;
   align-items: center;

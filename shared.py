@@ -16,12 +16,13 @@ ASSETS = {
         ('css/journal.css', 'text/css; charset=utf-8'),
         ('trip-data.json', 'application/json; charset=utf-8'),
         ('js/firebase-config.js', 'text/javascript; charset=utf-8'),
+        ('js/journal-data.js', 'text/javascript; charset=utf-8'),
         ('js/store.js', 'text/javascript; charset=utf-8'),
+        ('js/journal-view.js', 'text/javascript; charset=utf-8'),
         ('js/app.js', 'text/javascript; charset=utf-8'),
-
     ]
 }
-# Only packaged images are exposed; database and source files stay private.
+# 配信対象を明示し、SQLiteやサーバーのソースの取得を防ぐ。
 ASSETS.update({
     '/assets/' + path.name: ('assets/' + path.name, 'image/webp')
     for path in (ROOT / 'assets').glob('*.webp') if path.is_file() and not path.is_symlink()
@@ -98,6 +99,7 @@ class Journal(BaseHTTPRequestHandler):
         except (TypeError, ValueError, KeyError):
             return self.reply(400)
         with sqlite3.connect(DB) as conn:
+            # 更新番号の確認と書き込みを同じSQLで行い、同時保存での上書きを防ぐ。
             changed = conn.execute('UPDATE journal SET data=?,rev=rev+1 WHERE id=1 AND rev=?',
                                    (json.dumps(data, ensure_ascii=False), rev)).rowcount
         if not changed:
