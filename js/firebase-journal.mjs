@@ -1,15 +1,20 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { get, getDatabase, onValue, ref, runTransaction } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 
 export function connectFirebaseJournal(config) {
   const app = initializeApp(config);
-  const auth = getAuth(app);
+  const auth = initializeAuth(app, {
+    persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+    popupRedirectResolver: browserPopupRedirectResolver
+  });
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({prompt: 'select_account'});
   const database = getDatabase(app);
   const sharedJournal = ref(database, 'journal');
 
   return {
-    signIn: () => signInWithPopup(auth, new GoogleAuthProvider()),
+    signIn: () => signInWithPopup(auth, provider),
     signOut: () => signOut(auth),
     onUser: callback => onAuthStateChanged(auth, callback),
     onConnection: callback => onValue(ref(database, '.info/connected'), snapshot => callback(snapshot.val() === true)),

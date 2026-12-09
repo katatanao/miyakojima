@@ -30,12 +30,15 @@
 <template id="firebase-login">
   <section class="pad">
     <h1>ふたりの宮古島</h1>
+    <p>しおりを開くには、許可されたGoogleアカウントでログインしてください。</p>
+    <div class="actions"><button class="primary" data-act="firebase-sign-in">Googleでログイン</button></div>
+  </section>
+</template>
+<template id="firebase-status">
+  <section class="pad">
+    <h1>ふたりの宮古島</h1>
     <p role="status" data-text="message"></p>
-    <p class="sub" data-if="userId">登録用ユーザーID <code data-text="userId"></code></p>
-    <div class="actions" data-if="hasAction">
-      <button class="primary" data-if="signIn" data-act="firebase-sign-in">Googleでログイン</button>
-      <button data-if="signOut" data-act="firebase-sign-out">ログアウト</button>
-    </div>
+    <div class="actions" data-if="signOut"><button data-act="firebase-sign-out">ログアウト</button></div>
   </section>
 </template>
 <template id="nav-item">

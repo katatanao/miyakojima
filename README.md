@@ -21,13 +21,14 @@ ZIPをすべて展開し、HTMLとcss・js・assetsの相対位置を維持し�
 保存先はブラウザごとに異なります。メニューの「データの控えを保存」でJSONを保管できます。控えには旅程と登録した写真が含まれます。
 画像はデザイン案の生成画像を使用しています。営業時間・料金は旅行日の確定情報ではありません。
 
-## Firebase共有版の接続準備（GitHub Pages）
+## Firebase共有版（GitHub Pages）
 
-Sparkの `miyakojima-journal` にウェブアプリとRealtime Databaseを作成し、`katatanao.github.io` を承認済みドメインに追加しています。公開ページは、合言葉でのアクセス設定が済むまで端末版として使います。
+Sparkの `miyakojima-journal` にウェブアプリとRealtime Databaseを作成し、`katatanao.github.io` を承認済みドメインに追加しています。共有版では、許可されたGoogleアカウントでログインします。ログイン状態はブラウザに保存されます。
 
 - `js/firebase-config.js` の `journalFirebaseConfig` に、ウェブアプリの設定とRealtime DatabaseのURLを入れています。
-- `database.rules.json` を反映しています。データを読み書きできるのは、Firebase Authenticationで認証され、Realtime Databaseで `/members/<ユーザーID>` が真偽値の `true` に設定された利用者です。Firebase CLIでルールを更新する場合は `firebase deploy --only database --project miyakojima-journal` を実行します。
-- 合言葉で認証できるようにしたら、許可された利用者で読み書きできることを確かめてから `js/firebase-config.js` の `journalFirebaseEnabled` を `true` にし、GitHub Pagesに反映します。
+- `database.rules.json` に、許可されたGoogleアカウントの読み書き権限と更新番号の検証を定義しています。Firebase CLIでルールを更新する場合は `firebase deploy --only database --project miyakojima-journal` を実行します。
+- Realtime Databaseの `/allowedAccounts` に、許可するメールアドレスをキー、真偽値の `true` を値として登録します。キーは小文字にし、`%` を `%25`、`.` を `%2E` に置き換えます。ほかにキーとして使えない `#`、`$`、`[`、`]`、`/` も、ルールに合わせてパーセント表記にします。管理画面から設定し、メールアドレスを公開リポジトリに登録しません。
+- Googleログインと許可リストを設定したら、`js/firebase-config.js` の `journalFirebaseEnabled` を `true` にしてGitHub Pagesに反映します。
 
 共有版への切り替え後、引き継ぐデータがこのブラウザにある場合は、初回に「この端末のデータを取り込む」を選びます。別の端末のJSONを使う場合は「控えから復元」を選びます。「この端末の控えを保存」から以前の端末版のデータも書き出せます。事前にふたりで引き継ぐ控えを決めてください。
 

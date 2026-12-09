@@ -174,21 +174,15 @@ const models = {
   })
 };
 
-function firebaseLoginModel() {
+function firebaseStatusModel() {
   const messages = {
     loading: '共有データに接続しています…',
-    'signed-out': 'しおりを開くには、Googleアカウントでログインしてください。',
     denied: 'このアカウントには共有データを開く権限がありません。',
     invalid: '共有データの形式を確認してください。',
     error: '共有先に接続できません。接続を確認してページを開き直してください。'
   };
   const status = journal.firebaseStatus;
-  const signIn = status === 'signed-out';
-  const signOut = Boolean(journal.firebaseUser);
-  return {
-    message: messages[status], signIn, signOut, hasAction: signIn || signOut,
-    userId: status === 'denied' && journal.firebaseUser?.uid
-  };
+  return {message: messages[status], signOut: Boolean(journal.firebaseUser)};
 }
 
 function render() {
@@ -200,7 +194,11 @@ function render() {
     syncNotice.textContent = ready && !journal.connected ? '共有先に再接続しています。保存は接続後にできます。' : '';
     if (!ready) {
       nav.replaceChildren();
-      app.append(view('firebase-login', firebaseLoginModel()));
+      if (journal.firebaseStatus === 'signed-out') {
+        app.append(view('firebase-login'));
+      } else {
+        app.append(view('firebase-status', firebaseStatusModel()));
+      }
       return;
     }
   }

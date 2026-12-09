@@ -1,6 +1,6 @@
 'use strict';
 
-// 合言葉でのアクセス設定が済むまで、公開ページは端末版で動かす。
+// Firebaseの本番設定と利用者の許可リストを確認してから有効にする。
 const journalFirebaseEnabled = false;
 
 // Firebase コンソールのウェブアプリ設定。データへのアクセスは Database Rules で制御する。
