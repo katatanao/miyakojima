@@ -35,7 +35,7 @@ function mapSearchUrl(place) {
   return 'https://www.google.com/maps/search/?' + params;
 }
 
-function reservationUrl(value) {
+function httpUrl(value) {
   if (!value) return '';
   try {
     const url = new URL(value);
@@ -93,9 +93,9 @@ function view(id, values = {}) {
 }
 
 function dayLinks(action = 'day') {
-  return journal.state.guide.days.map(({ date, chapter }, index) => ({
+  return journal.state.guide.days.map(({ date, title }, index) => ({
     date,
-    title: chapter,
+    title,
     label: 'Day ' + (index + 1),
     action: [action, index],
     active: action === 'day' && index === day
@@ -141,8 +141,10 @@ function mapModel() {
   return {
     stops,
     dayLabel: 'Day ' + (day + 1),
-    chapter: guide.days[day].chapter,
-    places: guide.places.filter((p) => p.day === day + 1 || p.day === 0)
+    title: guide.days[day].title,
+    places: guide.places
+      .filter((place) => place.day === day + 1 || place.day === 0)
+      .map((place) => ({ ...place, url: httpUrl(place.url), action: ['place', place.id] }))
   };
 }
 
@@ -217,6 +219,8 @@ function scheduleModel() {
   const [date, weekday] = dayGuide.date.split(' ');
   return {
     title: dayGuide.title,
+    note: dayGuide.note,
+    headingAction: ['editDayHeading', day],
     stampDate: date.replace('.', '/'),
     weekday,
     dayLabel: 'Day ' + (day + 1),
@@ -239,7 +243,7 @@ const models = {
     empty: journal.state.reservations.length === 0,
     items: journal.state.reservations.map((reservation) => ({
       ...reservation,
-      url: reservationUrl(reservation.url),
+      url: httpUrl(reservation.url),
       action: ['reserve', reservation.id]
     }))
   }),
@@ -402,6 +406,24 @@ function editEvent(id) {
   );
 }
 
+function editDayHeading(index) {
+  const heading = journal.state.guide.days[index];
+  if (!heading) return;
+
+  editForm('タイトル・メモを編集', 'day-heading-form', heading, (data) => {
+    const title = data.title.trim();
+    if (!title) {
+      showNotice('タイトルを入力してください。');
+      return;
+    }
+    return change((state) => {
+      const dayGuide = state.guide.days[index];
+      dayGuide.title = title;
+      dayGuide.note = data.note.trim();
+    });
+  });
+}
+
 function editReservation(id) {
   const reservation = journal.state.reservations.find((item) => item.id === id);
   if (id && !reservation) return;
@@ -417,7 +439,7 @@ function editReservation(id) {
     },
     (data) => {
       const enteredUrl = data.url.trim();
-      const url = reservationUrl(enteredUrl);
+      const url = httpUrl(enteredUrl);
       if (enteredUrl && !url) {
         showNotice('予約先リンクには http:// または https:// のURLを入力してください。');
         return;
@@ -439,6 +461,54 @@ function editReservation(id) {
           if (index >= 0) state.reservations[index] = entry;
         } else {
           state.reservations.push(entry);
+        }
+      });
+    }
+  );
+}
+
+function editPlace(id) {
+  const { guide } = journal.state;
+  const place = guide.places.find((item) => item.id === id);
+  if (id && !place) return;
+
+  const days = [
+    { value: '0', label: '全日共通' },
+    ...guide.days.map((dayGuide, index) => ({
+      value: String(index + 1),
+      label: `Day ${index + 1}（${dayGuide.date}）`
+    }))
+  ];
+  editForm(
+    place ? '施設を編集' : '施設を追加',
+    'place-form',
+    { day: day + 1, ...place, days, remove: place && ['deletePlace', id] },
+    (data) => {
+      const enteredUrl = data.url.trim();
+      const url = httpUrl(enteredUrl);
+      if (enteredUrl && !url) {
+        showNotice('公式URLには http:// または https:// のURLを入力してください。');
+        return;
+      }
+      if (!days.some((option) => option.value === data.day)) {
+        showNotice('表示日を選択してください。');
+        return;
+      }
+
+      return change((state) => {
+        const places = state.guide.places;
+        const entry = {
+          id: id || crypto.randomUUID(),
+          name: data.name.trim(),
+          day: Number(data.day),
+          url,
+          note: data.note
+        };
+        if (place) {
+          const index = places.findIndex((item) => item.id === id);
+          if (index >= 0) places[index] = entry;
+        } else {
+          places.push(entry);
         }
       });
     }
@@ -624,6 +694,7 @@ const actions = {
   schedule: (index) => go('schedule', index),
   close: () => dlg.close(),
   event: editEvent,
+  editDayHeading,
   cost: editCost,
   // Firebase共有の終了にあわせて控えを有効にするときに戻す。
   // backup,
@@ -632,6 +703,14 @@ const actions = {
   'firebase-sign-in': signInToJournal,
   'firebase-sign-out': signOutOfJournal,
   reserve: editReservation,
+  place: editPlace,
+  deletePlace: (id) => {
+    if (confirm('この施設・観光情報を削除しますか？')) {
+      change((state) => {
+        state.guide.places = state.guide.places.filter((place) => place.id !== id);
+      });
+    }
+  },
   deleteReservation: (id) => {
     if (confirm('この予約を削除しますか？')) {
       change((state) => {

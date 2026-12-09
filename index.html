@@ -130,8 +130,13 @@
           <span data-text="stampDate"></span>
           <small data-text="weekday"></small>
         </span>
-        <h1 data-text="title"></h1>
-        <p class="head-meta"><b data-text="dayLabel"></b>　航空便・貸出予約以外は目安</p>
+        <h1>
+          <button class="day-text-edit" type="button" data-bind-action="headingAction" data-text="title" title="タイトル・メモを編集"></button>
+        </h1>
+        <p class="head-meta">
+          <b data-text="dayLabel"></b>
+          <button class="day-text-edit day-note-edit" type="button" data-if="note" data-bind-action="headingAction" data-text="note" title="タイトル・メモを編集"></button>
+        </p>
         <div class="timeline">
           <button class="event" data-each="events" data-bind-action="action">
             <time data-text="time"></time>
@@ -193,7 +198,7 @@
         <section class="guide-lead">
           <h2 class="lead-label">
             <span class="pill" data-text="dayLabel"></span>
-            <span data-text="chapter"></span>
+            <span data-text="title"></span>
           </h2>
           <ol class="route-list">
             <li class="route-stop" data-each="stops">
@@ -207,9 +212,15 @@
           <small>案内確認日 2026/12/8。2027年の営業日・料金は出発前に再確認してください。</small>
           <details data-each="places">
             <summary data-text="name"></summary>
-            <p data-text="note"></p>
-            <a data-attr-href="url" target="_blank" rel="noopener noreferrer">公式情報</a>
+            <p data-if="note" data-text="note"></p>
+            <div class="actions">
+              <button class="action primary" type="button" data-bind-action="action">施設を編集</button>
+              <a data-if="url" data-attr-href="url" target="_blank" rel="noopener noreferrer">公式情報</a>
+            </div>
           </details>
+          <div class="actions">
+            <button class="action primary" type="button" data-act="place">施設を追加</button>
+          </div>
         </section>
       </div>
     </template>
@@ -418,6 +429,45 @@
         <div class="actions">
           <button type="submit" class="action primary">保存</button>
           <button class="action danger" type="button" data-if="remove" data-bind-action="remove">この費用を削除</button>
+        </div>
+      </form>
+    </template>
+    <template id="day-heading-form">
+      <form>
+        <label class="field">
+          タイトル
+          <input name="title" required />
+        </label>
+        <label class="field">
+          メモ
+          <textarea name="note"></textarea>
+        </label>
+        <button class="action primary" type="submit">保存</button>
+      </form>
+    </template>
+    <template id="place-form">
+      <form>
+        <label class="field">
+          施設名
+          <input name="name" required />
+        </label>
+        <label class="field">
+          表示日
+          <select name="day" required>
+            <option data-each="days" data-attr-value="value" data-text="label"></option>
+          </select>
+        </label>
+        <label class="field">
+          公式URL
+          <input name="url" type="url" />
+        </label>
+        <label class="field">
+          メモ
+          <textarea name="note"></textarea>
+        </label>
+        <div class="actions">
+          <button class="action primary" type="submit">保存</button>
+          <button class="action danger" type="button" data-if="remove" data-bind-action="remove">この施設を削除</button>
         </div>
       </form>
     </template>

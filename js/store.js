@@ -13,7 +13,7 @@ async function readInitialJournal() {
   if (!response.ok) throw Error('しおりの初期データを読み込めません。');
   const state = await response.json();
   if (!valid(state)) throw Error('しおりの初期データの形式を確認してください。');
-  return state;
+  return withGuideDefaults(state);
 }
 
 function valid(state) {
@@ -26,8 +26,9 @@ function valid(state) {
     !guide.cover ||
     !Array.isArray(guide.days) ||
     guide.days.length !== state.events.length ||
-    !guide.days.every((day) => day && typeof day.date === 'string') ||
+    !guide.days.every((day) => typeof day?.date === 'string' && typeof (day.chapter ?? day.title) === 'string') ||
     !Array.isArray(guide.places) ||
+    !guide.places.every((place) => typeof place?.name === 'string') ||
     !guide.eventPhotos
   ) return false;
   const validEvent = (event) => typeof event?.name === 'string' && typeof event.time === 'string';
@@ -68,7 +69,25 @@ function readDeviceJournal() {
   if (!saved) return null;
   const data = JSON.parse(saved);
   if (!valid(data)) throw Error('保存データの形式を確認してください。');
-  return data;
+  return withGuideDefaults(data);
+}
+
+function withGuideDefaults(state) {
+  const { days, places } = state.guide;
+  state.guide.days = days.map(({ chapter, ...day }) => ({
+    ...day,
+    title: chapter ?? day.title,
+    note: day.note ?? '航空便・貸出予約以外は目安'
+  }));
+  const ids = new Set(places.map((place) => place.id));
+  // 既存の施設は読み込み時に同じIDを割り当て、次の保存で書き込む。
+  state.guide.places = places.map((place, index) => {
+    if (typeof place.id === 'string' && place.id) return place;
+    let id = `place-${index + 1}`;
+    while (ids.has(id)) id += '-';
+    return { ...place, id };
+  });
+  return state;
 }
 
 function readSharedJournal(state) {
@@ -93,7 +112,7 @@ function readSharedJournal(state) {
     }
   };
   if (!valid(data)) throw Error('共有データの形式を確認してください。');
-  return data;
+  return withGuideDefaults(data);
 }
 
 const journal = {
@@ -159,7 +178,7 @@ const journal = {
       const { rev, data } = await response.json();
       if (rev < this.revision) return;
       if (data && !valid(data)) throw Error('共有データの形式を確認してください。');
-      this.state = data || this.state || await readInitialJournal();
+      this.state = data ? withGuideDefaults(data) : this.state || await readInitialJournal();
       this.revision = rev;
     } else {
       this.state = await readInitialJournal();

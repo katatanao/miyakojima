@@ -661,6 +661,28 @@ h1,
   border-bottom: 2px solid var(--bright);
   padding-bottom: 10px;
 }
+.day-text-edit {
+  appearance: none;
+  max-width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.day-note-edit {
+  margin-inline-start: 0.5em;
+  white-space: pre-wrap;
+}
+@media (hover: hover) {
+  .day-text-edit:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
 .cover-grid {
   padding: 12px 0;
   gap: 16px;
