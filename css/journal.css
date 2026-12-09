@@ -1,21 +1,3 @@
-:root {
-  --board: #f3f2eb;
-  --paper: #ffffff;
-  --ink: #173f49;
-  --teal: #087e90;
-  --rule: #bdd9da;
-  --wash: #e2f1ee;
-  --muted: #51696c;
-  --side: clamp(12px, 3.25vw, 36px);
-  --inset: clamp(17px, 2.8vw, 32px);
-  color: var(--ink);
-  background: var(--board);
-  font:
-    16px/1.55 'Hiragino Kaku Gothic ProN',
-    'Yu Gothic',
-    system-ui,
-    sans-serif;
-}
 * {
   box-sizing: border-box;
 }
@@ -29,36 +11,6 @@ dl,
 dd,
 p {
   margin: 0;
-}
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-}
-button,
-a {
-  touch-action: manipulation;
-}
-button {
-  border: 1px solid var(--rule);
-  background: var(--paper);
-  min-height: 44px;
-  padding: 7px 13px;
-  cursor: pointer;
-  border-radius: 3px;
-}
-a {
-  color: var(--teal);
-  text-underline-offset: 4px;
-}
-:focus-visible {
-  outline: 3px solid #267997;
-  outline-offset: 2px;
-}
-button:hover {
-  background: var(--wash);
 }
 header {
   margin: 0 var(--side);
@@ -253,10 +205,26 @@ time,
 .actions,
 .chips {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
   align-items: center;
   margin: 14px 0;
+}
+.actions > .guide-action {
+  margin: 0;
+}
+@media (max-width: 420px) {
+  .actions-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .actions-split > .primary,
+  .actions-split > :only-child {
+    grid-column: 1 / -1;
+  }
+  .login-actions > .primary {
+    width: 100%;
+  }
 }
 .tabbar {
   display: flex;
@@ -341,29 +309,11 @@ time,
 .route-stop time {
   font-size: 0.875rem;
 }
-.guide-action,
-.primary {
-  background: var(--teal);
-  color: white;
-}
 .guide-action {
   display: flex;
   align-items: center;
   justify-content: center;
-  text-decoration: none;
-  min-height: 44px;
   margin: 14px 0;
-}
-.primary:hover,
-.guide-action:hover {
-  background: #12575c;
-}
-.packing-link {
-  background: var(--wash);
-  color: var(--teal);
-}
-.packing-link:hover {
-  background: #c4ded2;
 }
 .money,
 .pending-count {
@@ -464,6 +414,9 @@ nav svg {
   stroke: currentColor;
   stroke-width: 1.5;
 }
+nav button:hover {
+  background: var(--wash);
+}
 nav .active {
   color: var(--teal);
   box-shadow: inset 0 3px var(--teal);
@@ -522,10 +475,6 @@ bdi {
   padding: 8px 10px;
   border-radius: 4px;
 }
-button:disabled {
-  cursor: default;
-  opacity: 0.65;
-}
 @media (min-width: 700px) {
   .homebody,
   .guide-spread {
@@ -558,9 +507,6 @@ button:disabled {
 }
 
 /* Shared journal sheets: headings sit on the paper edge. */
-:root {
-  --bright: #2299a7;
-}
 .cover,
 .days,
 .departure,

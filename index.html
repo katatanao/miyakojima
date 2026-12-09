@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#f3f2eb" />
     <title>ふたりの宮古島｜新婚旅行のしおり</title>
+    <link rel="stylesheet" href="css/design-system.css" />
     <link rel="stylesheet" href="css/journal.css" />
     <script defer src="js/firebase-config.js"></script>
     <script defer src="js/store.js"></script>
@@ -34,7 +35,7 @@
       <section class="pad">
         <h1>ふたりの宮古島</h1>
         <p>しおりを開くには、許可されたGoogleアカウントでログインしてください。</p>
-        <div class="actions">
+        <div class="actions login-actions">
           <button class="primary" data-act="firebase-sign-in">Googleでログイン</button>
         </div>
       </section>
@@ -106,8 +107,8 @@
         <section class="departure">
           <p class="en">DEPARTURE</p>
           <h2 data-text="countdown"></h2>
-          <div class="actions">
-            <button data-if="today" data-bind-action="today">今日の予定</button>
+          <div class="actions actions-split">
+            <button class="primary" data-if="today" data-bind-action="today">今日の予定</button>
             <button data-go="book">予約一覧</button>
             <button data-go="memory">旅の記録</button>
           </div>
@@ -150,8 +151,8 @@
           <summary><b lang="en">memo</b>　雨の日の過ごし方</summary>
           <p data-text="rain"></p>
         </details>
-        <div class="actions">
-          <button data-act="event">＋ 予定を追加</button>
+        <div class="actions actions-split">
+          <button class="primary" data-act="event">＋ 予定を追加</button>
           <button data-go="map">この日の地図</button>
           <button data-go="memory">思い出を残す</button>
         </div>
@@ -169,10 +170,10 @@
           <p data-each="flights" data-text="label"></p>
           <p data-text="note"></p>
           <div class="actions">
+            <button class="primary" data-bind-action="action">状態・メモを編集</button>
             <a data-if="url" data-attr-href="url" target="_blank" rel="noopener noreferrer">
               施設・予約先
             </a>
-            <button data-bind-action="action">状態・メモを編集</button>
           </div>
         </details>
       </div>
@@ -270,8 +271,10 @@
               <dd data-text="limitRemaining"></dd>
             </div>
           </dl>
-          <a class="guide-action" href="#cost-details">予算と実績を見る</a>
-          <button data-act="limits">目標・上限を編集</button>
+          <div class="actions actions-split">
+            <a class="guide-action primary" href="#cost-details">予算と実績を見る</a>
+            <button data-act="limits">目標・上限を編集</button>
+          </div>
         </section>
         <section class="guide-detail" id="cost-details">
           <div class="budget-title">
@@ -337,7 +340,9 @@
         <h1>ふたりの旅の記録</h1>
         <img class="mem" data-if="photo" data-attr-src="photo" alt="この日の思い出" />
         <p data-text="note"></p>
-        <button data-act="memedit" data-text="editLabel"></button>
+        <div class="actions">
+          <button class="primary" data-act="memedit" data-text="editLabel"></button>
+        </div>
       </div>
     </template>
     <template id="menu-view">
@@ -345,8 +350,10 @@
         <button data-each="items" data-bind-action="action" data-text="label"></button>
       </div>
       <p class="sub" data-text="storage"></p>
-      <button data-act="backup">データの控えを保存</button>
-      <button data-act="restore">控えから復元</button>
+      <div class="actions">
+        <button data-act="backup">データの控えを保存</button>
+        <button data-act="restore">控えから復元</button>
+      </div>
       <div class="actions" data-if="sharedAccount">
         <button data-if="hasDeviceData" data-act="backup-device">この端末の控えを保存</button>
         <button data-act="firebase-sign-out">ログアウト</button>
@@ -383,9 +390,10 @@
           メモ
           <textarea name="note"></textarea>
         </label>
-        <button type="button" data-if="remove" data-bind-action="remove">
-          この予定を削除
-        </button><button class="primary">保存</button>
+        <div class="actions">
+          <button type="submit" class="primary">保存</button>
+          <button type="button" data-if="remove" data-bind-action="remove">この予定を削除</button>
+        </div>
       </form>
     </template>
     <template id="cost-form">
@@ -402,9 +410,10 @@
           実績額（未入力は空欄）
           <input name="actual" type="number" min="0" max="99999999" />
         </label>
-        <button type="button" data-if="remove" data-bind-action="remove">
-          追加費用を取り消す
-        </button><button class="primary">保存</button>
+        <div class="actions">
+          <button type="submit" class="primary">保存</button>
+          <button type="button" data-if="remove" data-bind-action="remove">追加費用を取り消す</button>
+        </div>
       </form>
     </template>
     <template id="reservation-form">

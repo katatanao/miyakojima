@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = {
     '/' + name: (name, mime)
     for name, mime in [
+        ('css/design-system.css', 'text/css; charset=utf-8'),
         ('css/journal.css', 'text/css; charset=utf-8'),
         ('trip-data.json', 'application/json; charset=utf-8'),
         ('js/firebase-config.js', 'text/javascript; charset=utf-8'),

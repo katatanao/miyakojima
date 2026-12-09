@@ -1,0 +1,110 @@
+:root {
+  --board: #f3f2eb;
+  --paper: #ffffff;
+  --ink: #173f49;
+  --teal: #087e90;
+  --bright: #2299a7;
+  --rule: #bdd9da;
+  --wash: #e2f1ee;
+  --muted: #51696c;
+
+  --font-body: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --font-size-body: 16px;
+  --line-height-body: 1.55;
+  --space-2: 8px;
+  --space-4: 16px;
+  --side: clamp(12px, 3.25vw, 36px);
+  --inset: clamp(17px, 2.8vw, 32px);
+
+  --control-height: 44px;
+  --control-radius: 10px;
+  --focus-ring: #267997;
+  --button-primary: #075965;
+  --button-primary-hover: #074b55;
+  --button-primary-active: #063e47;
+  --button-border: #a1bebd;
+  --button-quiet-hover: #d5ebe6;
+  --button-quiet-active: #c5e3dc;
+  --button-disabled: #e9eeea;
+}
+
+html {
+  color: var(--ink);
+  background: var(--board);
+  font: var(--font-size-body) / var(--line-height-body) var(--font-body);
+}
+
+:where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+:where(button) {
+  min-height: var(--control-height);
+  padding: 7px 13px;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+:where(a) {
+  color: var(--teal);
+  text-underline-offset: 4px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* 操作用ボタン。ナビゲーションや予定行は各画面のスタイルを使う。 */
+:where(button:not(#menu, .chapter, .event, nav button, .tabbar button), .guide-action) {
+  min-height: var(--control-height);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--action-border, var(--button-border));
+  border-radius: var(--control-radius);
+  background: var(--action-fill, var(--paper));
+  color: var(--action-ink, var(--ink));
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+:where(.primary, .guide-action) {
+  --action-border: transparent;
+  --action-fill: var(--button-primary);
+  --action-ink: var(--paper);
+  --action-hover: var(--button-primary-hover);
+  --action-active: var(--button-primary-active);
+}
+
+.packing-link {
+  --action-fill: var(--wash);
+  --action-ink: var(--ink);
+  --action-hover: var(--button-quiet-hover);
+  --action-active: var(--button-quiet-active);
+}
+
+@media (hover: hover) {
+  :where(button:not(#menu, .chapter, .event, nav button, .tabbar button), .guide-action):hover:where(:not(:disabled)) {
+    background: var(--action-hover, var(--wash));
+  }
+}
+
+:where(button:not(#menu, .chapter, .event, nav button, .tabbar button), .guide-action):active:where(:not(:disabled)) {
+  background: var(--action-active, var(--button-quiet-hover));
+}
+
+button:disabled {
+  border-color: var(--button-disabled);
+  background: var(--button-disabled);
+  color: var(--muted);
+  cursor: default;
+}

@@ -5,7 +5,8 @@
 ## 構成
 
 - `index.html` — 各画面・フォーム・一覧行のテンプレート
-- `css/journal.css` — レイアウト・配色・レスポンシブ表示
+- `css/design-system.css` — 共通の色・文字・余白と、操作ボタンの種類・状態
+- `css/journal.css` — しおり各画面のレイアウトとレスポンシブ表示
 - `trip-data.json` — 端末版・Python共有版の初期データ。旅程、施設、予算、チェックリストを含む
 - `js/store.js` — 保存・読込・同期と競合検出
 - `js/firebase-journal.mjs` — FirebaseのGoogleログインとリアルタイム同期
