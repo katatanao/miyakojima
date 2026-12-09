@@ -24,11 +24,13 @@
     <div id="notice" class="notice" role="status"></div>
     <main id="app"></main>
     <nav aria-label="メインメニュー" id="nav"></nav>
-    <dialog id="dlg">
-      <h2 id="dialog-title"></h2>
+    <dialog id="dlg" aria-labelledby="dialog-title">
+      <div class="dialog-heading">
+        <h2 id="dialog-title"></h2>
+        <button class="action dialog-close" type="button" data-act="close" aria-label="閉じる">✕</button>
+      </div>
       <p id="dialog-notice" class="notice" role="status"></p>
       <div id="dialog-content"></div>
-      <div class="actions"><button class="action" type="button" data-act="close">閉じる</button></div>
     </dialog>
 
     <template id="firebase-login">
@@ -337,17 +339,31 @@
       </div>
     </template>
     <template id="menu-view">
-      <div class="chips">
-        <button class="action" data-each="items" data-bind-action="action" data-text="label"></button>
-      </div>
-      <p class="sub" data-text="storage"></p>
+      <ul class="contents-list">
+        <li data-each="items">
+          <button class="action contents-entry" type="button" data-bind-action="action">
+            <span class="contents-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path data-attr-d="icon"></path></svg>
+            </span>
+            <span data-text="label"></span>
+            <span class="contents-chevron" aria-hidden="true"></span>
+          </button>
+        </li>
+      </ul>
+      <!-- Firebase共有を終了して端末版に移行するとき、共有データを持ち出して復元できるよう控えの操作を残す。
       <div class="actions">
         <button class="action" data-act="backup">データの控えを保存</button>
         <button class="action" data-act="restore">控えから復元</button>
       </div>
-      <div class="actions" data-if="sharedAccount">
+      -->
+      <div class="contents-footer" data-if="sharedAccount">
+        <!-- 端末版に移行する際、ブラウザに残っている控えも個別に書き出せるよう残す。
         <button class="action" data-if="hasDeviceData" data-act="backup-device">この端末の控えを保存</button>
-        <button class="action" data-act="firebase-sign-out">ログアウト</button>
+        -->
+        <button class="action contents-sign-out" type="button" data-act="firebase-sign-out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5m5-4 4-4-4-4m-6 4h10"></path></svg>
+          <span>ログアウト</span>
+        </button>
       </div>
     </template>
 

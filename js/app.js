@@ -310,9 +310,17 @@ function go(destination, index = day) {
 function modal(title, template, values = {}) {
   dialogRevision = journal.revision;
   dialogNotice.textContent = '';
+  dlg.classList.toggle('contents-dialog', template === 'menu-view');
   document.querySelector('#dialog-title').textContent = title;
   document.querySelector('#dialog-content').replaceChildren(view(template, values));
   if (!dlg.open) dlg.showModal();
+}
+
+function isDialogBackdrop(event) {
+  if (event.target !== dlg) return false;
+  const bounds = dlg.getBoundingClientRect();
+  return event.clientX < bounds.left || event.clientX >= bounds.right ||
+    event.clientY < bounds.top || event.clientY >= bounds.bottom;
 }
 
 function editForm(title, template, values, save) {
@@ -508,24 +516,31 @@ async function photoData(file) {
 }
 
 function menu() {
-  let storage = '端末版。変更はこのブラウザに保存します。定期的に控えを保存してください。';
-  if (journal.shared || journal.firebase) storage = 'ふたりの共有版。接続中の変更は共有先に保存します。';
+  // Firebase共有を終了するとき「この端末の控えを保存」も戻す場合は、データの有無をメニューに渡す。
+  /*
   let hasDeviceData = false;
   if (journal.firebase) {
     try {
       hasDeviceData = Boolean(readDeviceJournal());
     } catch {
-      /* 控えから復元できる */
+      // 読み込めないデータの書き出しは表示しない。
     }
   }
+  */
+  const destinations = [
+    ...pages,
+    ['book', '予約一覧', 'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6zm10 2v1m0 3v1m0 3v1'],
+    ['memory', '旅の記録', 'M6 4h14v16H6V4zM4 8h4M4 12h4M4 16h4m3-7h6m-6 5h6']
+  ];
   modal('しおりの目次', 'menu-view', {
-    items: [...pages, ['book', '予約一覧'], ['memory', '旅の記録']].map(([id, label]) => ({
+    items: destinations.map(([id, label, icon]) => ({
       label,
+      icon,
       action: ['go', id]
     })),
-    storage,
     sharedAccount: journal.firebase,
-    hasDeviceData
+    // 「この端末の控えを保存」を戻すときは上の処理と合わせて有効にする。
+    // hasDeviceData
   });
 }
 
@@ -554,6 +569,10 @@ async function signOutOfJournal() {
   }
 }
 
+/* Firebase共有を終了するとき、共有が有効なうちに控えを保存し、端末版で復元するために残す。
+ * 再開するときは、目次のボタンと actions の登録も有効にする。
+ */
+/*
 function backup() {
   downloadBackup(journal.state, 'miyako-backup.json');
 }
@@ -597,6 +616,7 @@ function restore() {
   };
   picker.click();
 }
+*/
 
 const actions = {
   go,
@@ -605,11 +625,12 @@ const actions = {
   close: () => dlg.close(),
   event: editEvent,
   cost: editCost,
-  backup,
-  restore,
+  // Firebase共有の終了にあわせて控えを有効にするときに戻す。
+  // backup,
+  // restore,
+  // 'backup-device': backupDevice,
   'firebase-sign-in': signInToJournal,
   'firebase-sign-out': signOutOfJournal,
-  'backup-device': backupDevice,
   reserve: editReservation,
   deleteReservation: (id) => {
     if (confirm('この予約を削除しますか？')) {
@@ -665,6 +686,16 @@ const actions = {
       }
     )
 };
+
+let pressedDialogBackdrop = false;
+dlg.addEventListener('pointerdown', (event) => {
+  pressedDialogBackdrop = isDialogBackdrop(event);
+});
+dlg.addEventListener('click', (event) => {
+  const dismiss = pressedDialogBackdrop && isDialogBackdrop(event);
+  pressedDialogBackdrop = false;
+  if (dismiss) dlg.close();
+});
 
 document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-act],[data-go]');

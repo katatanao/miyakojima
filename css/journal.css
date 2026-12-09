@@ -428,8 +428,108 @@ dialog {
 dialog::backdrop {
   background: #163e3890;
 }
-dialog h2 {
-  margin: 0 0 16px;
+.dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  background: var(--paper);
+}
+.dialog-heading h2 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.dialog-close {
+  flex: 0 0 var(--control-height);
+  padding: 0;
+  border-color: transparent;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.contents-dialog {
+  padding: clamp(14px, 5vw, 24px);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgb(23 63 73 / 18%);
+}
+.contents-dialog .dialog-heading {
+  margin-bottom: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.contents-dialog .dialog-heading h2 {
+  color: var(--ink);
+  font-size: 1.375rem;
+}
+.contents-dialog .dialog-close {
+  border-color: var(--rule);
+  color: var(--ink);
+}
+.contents-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contents-list li + li {
+  border-top: 1px solid var(--rule);
+}
+.contents-entry,
+.contents-sign-out {
+  border-color: transparent;
+  background: transparent;
+}
+.contents-entry {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 12px;
+  justify-content: stretch;
+  width: 100%;
+  min-height: 52px;
+  gap: 10px;
+  padding: 5px 8px;
+  text-align: left;
+}
+.contents-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--wash);
+  color: var(--teal);
+}
+.contents-icon svg,
+.contents-sign-out svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.contents-chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+}
+.contents-footer {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.contents-sign-out {
+  gap: var(--space-2);
+  padding-inline: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 .field {
   display: grid;
