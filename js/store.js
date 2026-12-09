@@ -30,7 +30,6 @@ function valid(state) {
     !Array.isArray(guide.places) ||
     !guide.reservations ||
     !Array.isArray(guide.flights) ||
-    !Array.isArray(guide.extra) ||
     !guide.eventPhotos ||
     !Array.isArray(guide.routeExcludedPlaces)
   ) return false;
@@ -94,7 +93,6 @@ function readSharedJournal(state) {
       places: guide.places ?? [],
       reservations: guide.reservations ?? {},
       flights: guide.flights ?? [],
-      extra: guide.extra ?? [],
       eventPhotos: guide.eventPhotos ?? {},
       routeExcludedPlaces: guide.routeExcludedPlaces ?? []
     }

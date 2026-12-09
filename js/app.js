@@ -25,6 +25,7 @@ const statuses = [
   '予約済み',
   'キャンセル'
 ];
+const budgetCategories = ['パック', '食事', '観光', '交通', 'その他'];
 let page = 'home';
 let day = 0;
 let dialogRevision = 0;
@@ -154,17 +155,18 @@ function budgetModel() {
   const sum = (list) => list.reduce((n, item) => n + (item.actual ?? item.plan), 0);
   const total = sum(state.budget);
   const booked = sum(state.budget.filter((item) => item.group === 'パック'));
-  const groups = [...new Set(state.budget.map((item) => item.group))].map((group) => {
-    const items = state.budget
-      .map((item, index) => ({
-        ...item,
-        action: ['cost', index],
-        amounts:
-          '予定 ' + yen(item.plan) + ' ／ 実績 ' + (item.actual === null ? '未入力' : yen(item.actual))
-      }))
-      .filter((item) => item.group === group);
-    return { label: group + '　' + yen(sum(items)), items };
-  });
+  const costs = state.budget.map((item, index) => ({
+    ...item,
+    action: ['cost', index],
+    amounts: '予定 ' + yen(item.plan) + ' ／ 実績 ' + (item.actual === null ? '未入力' : yen(item.actual))
+  }));
+  const groups = [];
+  for (const group of budgetCategories) {
+    const items = costs.filter((item) => item.group === group);
+    if (items.length || group === 'その他') {
+      groups.push({ label: group + '　' + yen(sum(items)), items, empty: !items.length });
+    }
+  }
   return {
     groups,
     total: yen(total),
@@ -175,8 +177,7 @@ function budgetModel() {
     limitRemaining: yen(state.limit - total),
     booked: yen(booked),
     other: yen(total - booked),
-    paid: yen(state.budget.reduce((n, item) => n + (item.actual ?? 0), 0)),
-    extras: state.guide.extra.map(([name, price]) => ({ name, action: ['cost', -1, name, price] }))
+    paid: yen(state.budget.reduce((n, item) => n + (item.actual ?? 0), 0))
   };
 }
 
@@ -402,26 +403,40 @@ function editEvent(id) {
   );
 }
 
-function editCost(index, name = '', plan = 0) {
-  const item = journal.state.budget[index] || { name, plan, actual: null, group: '追加' };
+function editCost(index) {
+  const budget = journal.state.budget;
+  const isNew = index === -1;
+  const item = budget[index];
+  if (!isNew && !item) return;
   editForm(
-    '旅費を編集',
+    isNew ? '費用を追加' : '費用を編集',
     'cost-form',
-    { ...item, remove: index >= 0 && item.group === '追加' && ['delCost', index] },
-    (data) =>
-      change((state) => {
+    {
+      ...item,
+      group: item?.group ?? '',
+      groups: budgetCategories.map((group) => ({ group })),
+      remove: item?.added === true && ['delCost', index]
+    },
+    (data) => {
+      if (!budgetCategories.includes(data.group)) {
+        showNotice('分類を選択してください。');
+        return;
+      }
+      return change((state) => {
         const updated = {
           ...item,
+          group: data.group,
           name: data.name.trim(),
           plan: Number(data.plan),
           actual: data.actual === '' ? null : Number(data.actual)
         };
-        if (index < 0) {
-          state.budget.push(updated);
+        if (isNew) {
+          state.budget.push({ ...updated, added: true });
         } else {
           state.budget[index] = updated;
         }
-      })
+      });
+    }
   );
 }
 

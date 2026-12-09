@@ -280,17 +280,15 @@
           <small>実績を入力した項目は、その金額で見込みを計算します。</small>
           <details data-each="groups">
             <summary data-text="label"></summary>
+            <p class="sub" data-if="empty">費用はまだありません。</p>
             <div class="box" data-each="items">
               <span data-text="name"></span>
               <br />
               <small data-text="amounts"></small>　<button class="action" data-bind-action="action">編集</button>
             </div>
           </details>
-          <h2>追加費用</h2>
-          <p class="sub">採用した候補のみ計上します。</p>
-          <div class="chips">
-            <button class="action" data-each="extras" data-bind-action="action" data-text="name"></button>
-            <button class="action" data-act="cost" data-args="[-1]">自由に追加</button>
+          <div class="actions">
+            <button class="action primary" data-act="cost" data-args="[-1]">費用を追加</button>
           </div>
         </section>
       </div>
@@ -396,6 +394,13 @@
     </template>
     <template id="cost-form">
       <form>
+        <label class="field">
+          分類
+          <select name="group" required>
+            <option value="" disabled selected>分類を選択</option>
+            <option data-each="groups" data-attr-value="group" data-text="group"></option>
+          </select>
+        </label>
         <label class="field">
           項目名
           <input name="name" required />
