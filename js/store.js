@@ -28,16 +28,12 @@ function valid(state) {
     guide.days.length !== state.events.length ||
     !guide.days.every((day) => day && typeof day.date === 'string') ||
     !Array.isArray(guide.places) ||
-    !guide.reservations ||
-    !Array.isArray(guide.flights) ||
-    !guide.eventPhotos ||
-    !Array.isArray(guide.routeExcludedPlaces)
+    !guide.eventPhotos
   ) return false;
-  const validEvent = (e) =>
-    e &&
-    typeof e.name === 'string' &&
-    typeof e.time === 'string' &&
-    (!e.r || Object.hasOwn(guide.reservations, e.r));
+  const validEvent = (event) => typeof event?.name === 'string' && typeof event.time === 'string';
+  const validReservation = (entry) =>
+    typeof entry?.id === 'string' && typeof entry.name === 'string' && typeof entry.status === 'string' &&
+    typeof entry.url === 'string' && typeof entry.note === 'string';
   const validCost = (item) =>
     item &&
     typeof item.name === 'string' &&
@@ -47,18 +43,18 @@ function valid(state) {
     m &&
     typeof m === 'object' &&
     (!m.photo || (typeof m.photo === 'string' && m.photo.startsWith('data:image/jpeg;base64,')));
+  const validChecklistItem = (item) =>
+    typeof item?.id === 'string' && typeof item.name === 'string' && typeof item.checked === 'boolean';
   return (
     state.events.every((day) => Array.isArray(day) && day.every(validEvent)) &&
-    Object.entries(guide.reservations).every(([id, reservation]) =>
-      typeof reservation?.name === 'string' && typeof state.rs?.[id]?.status === 'string'
-    ) &&
+    Array.isArray(state.reservations) &&
+    state.reservations.every(validReservation) &&
     Array.isArray(state.budget) &&
     state.budget.every(validCost) &&
-    state.lists &&
-    Object.values(state.lists).every(
-      (items) => Array.isArray(items) && items.every((label) => typeof label === 'string')
+    Array.isArray(state.lists) &&
+    state.lists.every(
+      (list) => typeof list?.name === 'string' && Array.isArray(list.items) && list.items.every(validChecklistItem)
     ) &&
-    state.checks &&
     Array.isArray(state.mem) &&
     state.mem.length === 4 &&
     state.mem.every(validMemory) &&
@@ -77,24 +73,23 @@ function readDeviceJournal() {
 
 function readSharedJournal(state) {
   const guide = state?.guide;
-  if (!Array.isArray(guide?.days)) throw Error('共有データの形式を確認してください。');
+  const lists = state?.lists ?? [];
+  if (!Array.isArray(guide?.days) || !Array.isArray(lists)) {
+    throw Error('共有データの形式を確認してください。');
+  }
 
   // Realtime Databaseではnullや空のコレクションは保存されない。
   const data = {
     ...state,
     events: guide.days.map((_, index) => state.events?.[index] ?? []),
-    rs: state.rs ?? {},
+    reservations: state.reservations ?? [],
     budget: (state.budget ?? []).map((item) => ({ ...item, actual: item.actual ?? null })),
-    lists: state.lists ?? {},
-    checks: state.checks ?? {},
+    lists: lists.map((list) => ({ ...list, items: list?.items ?? [] })),
     mem: guide.days.map((_, index) => state.mem?.[index] ?? {}),
     guide: {
       ...guide,
       places: guide.places ?? [],
-      reservations: guide.reservations ?? {},
-      flights: guide.flights ?? [],
-      eventPhotos: guide.eventPhotos ?? {},
-      routeExcludedPlaces: guide.routeExcludedPlaces ?? []
+      eventPhotos: guide.eventPhotos ?? {}
     }
   };
   if (!valid(data)) throw Error('共有データの形式を確認してください。');

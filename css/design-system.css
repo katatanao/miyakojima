@@ -23,8 +23,7 @@
   --button-primary-hover: #074b55;
   --button-primary-active: #063e47;
   --button-border: #a1bebd;
-  --button-quiet-hover: #d5ebe6;
-  --button-quiet-active: #c5e3dc;
+  --button-secondary-active: #d5ebe6;
   --button-disabled: #e9eeea;
 }
 
@@ -93,13 +92,6 @@ a {
   --action-active: var(--button-primary-active);
 }
 
-.action-quiet {
-  --action-fill: var(--wash);
-  --action-ink: var(--ink);
-  --action-hover: var(--button-quiet-hover);
-  --action-active: var(--button-quiet-active);
-}
-
 .action-wide {
   width: 100%;
   grid-column: 1 / -1;
@@ -112,7 +104,7 @@ a {
 }
 
 .action:active:not(:disabled) {
-  background: var(--action-active, var(--button-quiet-hover));
+  background: var(--action-active, var(--button-secondary-active));
 }
 
 .action:disabled {

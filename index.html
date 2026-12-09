@@ -138,7 +138,6 @@
             </span>
             <span class="event-text">
               <b data-text="name"></b>
-              <small data-text="status"></small>
               <small data-if="note" data-text="note"></small>
             </span>
             <span class="event-photo" data-if="src">
@@ -162,15 +161,17 @@
       <div class="pad">
         <span class="sheet-label" lang="en">Reservations</span>
         <h1>予約一覧</h1>
+        <div class="actions">
+          <button class="action primary" type="button" data-act="reserve">予約を追加</button>
+        </div>
+        <p class="sub" data-if="empty">登録されている予約はありません。</p>
         <details data-each="items">
           <summary>
             <span data-text="name"></span>　<small class="status" data-text="status"></small>
           </summary>
-          <p data-text="description"></p>
-          <p data-each="flights" data-text="label"></p>
-          <p data-text="note"></p>
+          <p class="reservation-note" data-if="note" data-text="note"></p>
           <div class="actions">
-            <button class="action primary" data-bind-action="action">状態・メモを編集</button>
+            <button class="action" type="button" data-bind-action="action">予約を編集</button>
             <a data-if="url" data-attr-href="url" target="_blank" rel="noopener noreferrer">
               施設・予約先
             </a>
@@ -198,12 +199,6 @@
               <a data-attr-href="url" target="_blank" rel="noopener noreferrer" data-text="name"></a>
             </li>
           </ol>
-          <div class="actions" data-if="route">
-            <a class="action primary action-wide" data-attr-href="route" target="_blank" rel="noopener noreferrer">
-              車ルートを開く
-            </a>
-          </div>
-          <p class="sub">所要時間・交通状況は地図で確認できます。</p>
         </section>
         <section class="guide-detail">
           <h2>施設・観光情報</h2>
@@ -309,9 +304,6 @@
           </h2>
           <p class="pending-count" data-text="outstanding"></p>
           <div data-each="reservations"><div data-part="checklist"></div></div>
-          <div class="actions">
-            <a class="action action-quiet action-wide" href="#packing-details">共通・個人の持ち物を見る</a>
-          </div>
         </section>
         <section class="guide-detail" id="packing-details">
           <h2>持ち物</h2>
@@ -323,10 +315,13 @@
       </div>
     </template>
     <template id="checklist">
-      <label class="check" data-each="items">
-        <input type="checkbox" data-attr-data-check="key" data-checked="done" />
-        <span data-text="name"></span>
-      </label>
+      <div class="check-row" data-each="items">
+        <label class="check">
+          <input type="checkbox" data-attr-data-group="group" data-attr-data-check="id" data-checked="checked" />
+          <span data-text="name"></span>
+        </label>
+        <button class="action" type="button" data-bind-action="action" data-attr-aria-label="editLabel">編集</button>
+      </div>
       <button class="action" data-bind-action="action">項目を追加</button>
     </template>
     <template id="memory">
@@ -359,12 +354,8 @@
     <!-- 入力項目と制約はフォーム側が所有し、JS が既存値と保存処理を結び付ける。 -->
     <template id="event-form">
       <form>
-        <p data-if="description" data-text="description"></p>
-        <div class="actions">
-          <a data-if="url" data-attr-href="url" target="_blank" rel="noopener noreferrer">
-            公式・予約先
-          </a>
-          <a data-if="map" data-attr-href="map" target="_blank" rel="noopener noreferrer">地図</a>
+        <div class="actions" data-if="map">
+          <a data-attr-href="map" target="_blank" rel="noopener noreferrer">地図</a>
         </div>
         <label class="field">
           時刻
@@ -375,12 +366,8 @@
           <input name="name" required />
         </label>
         <label class="field">
-          地図で開く場所
+          地図で検索する場所
           <input name="place" />
-        </label>
-        <label class="field">
-          状態
-          <select name="status"></select>
         </label>
         <label class="field">
           メモ
@@ -415,21 +402,34 @@
         </label>
         <div class="actions">
           <button type="submit" class="action primary">保存</button>
-          <button class="action" type="button" data-if="remove" data-bind-action="remove">追加費用を取り消す</button>
+          <button class="action" type="button" data-if="remove" data-bind-action="remove">この費用を削除</button>
         </div>
       </form>
     </template>
     <template id="reservation-form">
       <form>
         <label class="field">
-          状態
-          <select name="status"></select>
+          予約名
+          <input name="name" required />
+        </label>
+        <label class="field">
+          予約状況
+          <select name="status" required>
+            <option data-each="statuses" data-attr-value="status" data-text="status"></option>
+          </select>
+        </label>
+        <label class="field">
+          予約先リンク
+          <input name="url" type="url" />
         </label>
         <label class="field">
           メモ
           <textarea name="note"></textarea>
         </label>
-        <button class="action primary">保存</button>
+        <div class="actions">
+          <button class="action primary" type="submit">保存</button>
+          <button class="action" type="button" data-if="remove" data-bind-action="remove">この予約を削除</button>
+        </div>
       </form>
     </template>
     <template id="check-form">
@@ -438,7 +438,10 @@
           項目名
           <input name="name" required />
         </label>
-        <button class="action primary">保存</button>
+        <div class="actions">
+          <button class="action primary" type="submit">保存</button>
+          <button class="action" type="button" data-if="remove" data-bind-action="remove">この項目を削除</button>
+        </div>
       </form>
     </template>
     <template id="limit-form">

@@ -6,99 +6,77 @@
         "time": "08:15",
         "name": "伊丹空港出発",
         "place": "伊丹空港",
-        "r": "flight",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "0-1",
         "time": "10:25",
         "name": "那覇空港到着",
         "place": "那覇空港",
-        "r": "flight",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "0-2",
         "time": "10:45",
         "name": "那覇空港散策・軽食",
         "place": "那覇空港",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "0-3",
         "time": "11:55",
         "name": "那覇空港出発",
         "place": "那覇空港",
-        "r": "flight",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "0-4",
         "time": "12:50",
         "name": "宮古空港到着",
         "place": "宮古空港",
-        "r": "flight",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "0-5",
         "time": "13:20",
         "name": "レンタカー受取",
         "place": "",
-        "r": "car",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "0-6",
         "time": "14:00",
         "name": "伊良部大橋・伊良部島観光",
         "place": "伊良部大橋",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "0-7",
         "time": "15:00",
         "name": "17ENDなど絶景スポット巡り",
         "place": "下地島 17END",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "0-8",
         "time": "17:00",
         "name": "たびのホテルlit宮古島 チェックイン",
         "place": "たびのホテルlit宮古島",
-        "r": "hotel1",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "0-9",
         "time": "18:30",
         "name": "市街地で沖縄料理・居酒屋",
         "place": "",
-        "r": "dinner1",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "0-10",
         "time": "20:30",
         "name": "市街地散策・気分次第でBAR",
         "place": "",
-        "r": "",
-        "note": "",
-        "status": "当日判断"
+        "note": "当日判断"
       }
     ],
     [
@@ -107,90 +85,70 @@
         "time": "08:30",
         "name": "朝食",
         "place": "",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "1-1",
         "time": "09:30",
         "name": "チェックアウト",
         "place": "たびのホテルlit宮古島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "1-2",
         "time": "10:00",
         "name": "与那覇前浜ビーチ",
         "place": "与那覇前浜ビーチ",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "1-3",
         "time": "11:00",
         "name": "来間島ドライブ",
         "place": "来間島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "1-4",
         "time": "12:00",
         "name": "スターダストガーデンでランチ",
         "place": "宮古島 スターダストガーデン",
-        "r": "stardust",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "1-5",
         "time": "13:00",
         "name": "シギラビーチ・オーシャンスカイ",
         "place": "シギラビーチ",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "1-6",
         "time": "15:00",
         "name": "ザ・リスケープ チェックイン",
         "place": "the rescape 宮古島",
-        "r": "hotel2",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "1-7",
         "time": "15:30",
         "name": "プライベートプール・ホテル散策",
         "place": "the rescape 宮古島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "1-8",
         "time": "18:30",
         "name": "炭小屋 市屋29で夕食",
         "place": "宮古島 炭小屋 市屋29",
-        "r": "steak",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "1-9",
         "time": "20:30",
         "name": "ホテルで晩酌・星空観賞",
         "place": "the rescape 宮古島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       }
     ],
     [
@@ -199,72 +157,56 @@
         "time": "08:00",
         "name": "ホテル朝食",
         "place": "the rescape 宮古島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "2-1",
         "time": "09:30",
         "name": "ウミガメシュノーケリング",
         "place": "",
-        "r": "turtle",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "2-2",
         "time": "12:00",
         "name": "ランチ",
         "place": "",
-        "r": "lunch3",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "2-3",
         "time": "13:30",
         "name": "ホテルに戻る",
         "place": "the rescape 宮古島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "2-4",
         "time": "14:00",
         "name": "プライベートプール・ビーチ",
         "place": "the rescape 宮古島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "2-5",
         "time": "16:00",
         "name": "カフェ・昼寝・自由時間",
         "place": "",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "2-6",
         "time": "18:30",
         "name": "客室あぐー豚しゃぶしゃぶ",
         "place": "the rescape 宮古島",
-        "r": "pork",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "2-7",
         "time": "20:30",
         "name": "晩酌・星空観賞",
         "place": "the rescape 宮古島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       }
     ],
     [
@@ -273,139 +215,152 @@
         "time": "08:30",
         "name": "ホテル朝食",
         "place": "the rescape 宮古島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "3-1",
         "time": "09:30",
         "name": "プール・ビーチ・自由時間",
         "place": "the rescape 宮古島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "3-2",
         "time": "11:00",
         "name": "チェックアウト",
         "place": "the rescape 宮古島",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "3-3",
         "time": "11:30",
         "name": "ランチ",
         "place": "",
-        "r": "lunch4",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "3-4",
         "time": "12:30",
         "name": "お土産購入",
         "place": "",
-        "r": "",
-        "note": "",
-        "status": "予定"
+        "note": ""
       },
       {
         "id": "3-5",
         "time": "14:00",
         "name": "レンタカー返却（予約は14:45）",
         "place": "",
-        "r": "car",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "3-6",
         "time": "15:45",
         "name": "宮古空港出発",
         "place": "宮古空港",
-        "r": "flight",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "3-7",
         "time": "16:40",
         "name": "那覇空港到着",
         "place": "那覇空港",
-        "r": "flight",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "3-8",
         "time": "17:35",
         "name": "那覇空港出発",
         "place": "那覇空港",
-        "r": "flight",
-        "note": "",
-        "status": ""
+        "note": ""
       },
       {
         "id": "3-9",
         "time": "19:30",
         "name": "伊丹空港到着",
         "place": "伊丹空港",
-        "r": "flight",
-        "note": "",
-        "status": ""
+        "note": ""
       }
     ]
   ],
-  "rs": {
-    "flight": {
+  "reservations": [
+    {
+      "id": "flight",
+      "name": "ANA往復航空券",
       "status": "予約済み",
-      "note": ""
+      "url": "https://www.ana.co.jp/",
+      "note": "ANAじゃらんパック 112,600円に往復航空券・初日のホテル・レンタカーを含む。全4便座席指定済み。往路の那覇乗継は90分、復路は55分。\n\n6/29　NH761　伊丹 08:15 → 那覇 10:25　15A・15B\n6/29　NH1725　那覇 11:55 → 宮古 12:50　23J・23K\n7/2　NH1728　宮古 15:45 → 那覇 16:40　11J・11K\n7/2　NH770　那覇 17:35 → 伊丹 19:30　16A・16B"
     },
-    "hotel1": {
+    {
+      "id": "hotel1",
+      "name": "たびのホテルlit宮古島",
       "status": "予約済み",
-      "note": ""
+      "url": "https://miyakojima.tabino-hotel.jp/",
+      "note": "6/29〜6/30・ダブルルーム・素泊まり。駐車場予算1,100円。パックに含む。"
     },
-    "hotel2": {
+    {
+      "id": "hotel2",
+      "name": "the rescape",
       "status": "予約済み",
-      "note": ""
+      "url": "https://www.uds-hotels.com/the-rescape/",
+      "note": "6/30〜7/2・コンフォートコテージ。プライベートプール・2人×2日分の朝食付き。夕食別。楽天トラベル 133,700円 − クーポン21,685円＝112,015円。キャンセル条件は予約明細で要確認。"
     },
-    "car": {
+    {
+      "id": "car",
+      "name": "レンタカー",
       "status": "予約済み",
-      "note": ""
+      "url": "",
+      "note": "マツダ2・禁煙・空港送迎あり。6/29 13:20貸出。7/2 14:45返却予約、14:00頃に返却予定。免責補償付き・NOC補償は要確認。営業所名は予約明細で確認。"
     },
-    "dinner1": {
+    {
+      "id": "dinner1",
+      "name": "初日の夕食",
       "status": "店舗未定",
-      "note": ""
+      "url": "",
+      "note": "市街地で沖縄料理。2人で8,000円。"
     },
-    "stardust": {
+    {
+      "id": "stardust",
+      "name": "スターダストガーデン",
       "status": "未予約",
-      "note": ""
+      "url": "https://www.tablecheck.com/ja/shops/stardust-garden/reserve",
+      "note": "海を眺めながらイタリアン。2人で6,000円。"
     },
-    "steak": {
+    {
+      "id": "steak",
+      "name": "炭小屋 市屋29",
       "status": "未予約",
-      "note": ""
+      "url": "",
+      "note": "2人で10,000円。食べ飲み放題は候補。飲酒する場合の往復手段を決める。"
     },
-    "turtle": {
+    {
+      "id": "turtle",
+      "name": "ウミガメシュノーケリング",
       "status": "未予約",
-      "note": ""
+      "url": "",
+      "note": "2人で13,000円。ツアー会社・集合場所は未定。"
     },
-    "lunch3": {
+    {
+      "id": "lunch3",
+      "name": "3日目のランチ",
       "status": "店舗未定",
-      "note": ""
+      "url": "",
+      "note": "ゆさらびなどが候補。"
     },
-    "pork": {
+    {
+      "id": "pork",
+      "name": "客室あぐー豚しゃぶしゃぶ",
       "status": "実施決定・未予約",
-      "note": ""
+      "url": "https://www.tablecheck.com/ja/shops/the-rescape-restaurant/reserve",
+      "note": "あぐー豚5種盛り・島野菜・近海魚・宮古そば・デザート。2人で24,000円の想定。"
     },
-    "lunch4": {
+    {
+      "id": "lunch4",
+      "name": "最終日のランチ",
       "status": "店舗未定",
-      "note": ""
+      "url": "",
+      "note": "空港への移動に合わせて検討。"
     }
-  },
+  ],
   "budget": [
     {
       "group": "パック",
@@ -492,39 +447,138 @@
       "actual": null
     }
   ],
-  "lists": {
-    "予約・確認": [
-      "1日目の夕食のお店を決める",
-      "スターダストガーデンのランチ予約",
-      "炭小屋 市屋29の夕食予約",
-      "客室しゃぶしゃぶの予約",
-      "ウミガメシュノーケリングの予約",
-      "3日目・4日目のランチを決める",
-      "伊丹空港の駐車場手配",
-      "レンタカーのNOC補償確認",
-      "市屋29への移動手段確認",
-      "ザ・リスケープのキャンセル条件確認",
-      "観光地や飲食店の営業日確認",
-      "雨天時の代替プラン検討"
-    ],
-    "ふたり共通": [
-      "予約明細",
-      "充電器",
-      "日焼け止め",
-      "防水バッグ"
-    ],
-    "なお": [
-      "運転免許証",
-      "水着",
-      "着替え"
-    ],
-    "あすか": [
-      "本人確認書類",
-      "水着",
-      "着替え"
-    ]
-  },
-  "checks": {},
+  "lists": [
+    {
+      "name": "予約・確認",
+      "items": [
+        {
+          "id": "check-1-1",
+          "name": "1日目の夕食のお店を決める",
+          "checked": false
+        },
+        {
+          "id": "check-1-2",
+          "name": "スターダストガーデンのランチ予約",
+          "checked": false
+        },
+        {
+          "id": "check-1-3",
+          "name": "炭小屋 市屋29の夕食予約",
+          "checked": false
+        },
+        {
+          "id": "check-1-4",
+          "name": "客室しゃぶしゃぶの予約",
+          "checked": false
+        },
+        {
+          "id": "check-1-5",
+          "name": "ウミガメシュノーケリングの予約",
+          "checked": false
+        },
+        {
+          "id": "check-1-6",
+          "name": "3日目・4日目のランチを決める",
+          "checked": false
+        },
+        {
+          "id": "check-1-7",
+          "name": "伊丹空港の駐車場手配",
+          "checked": false
+        },
+        {
+          "id": "check-1-8",
+          "name": "レンタカーのNOC補償確認",
+          "checked": false
+        },
+        {
+          "id": "check-1-9",
+          "name": "市屋29への移動手段確認",
+          "checked": false
+        },
+        {
+          "id": "check-1-10",
+          "name": "ザ・リスケープのキャンセル条件確認",
+          "checked": false
+        },
+        {
+          "id": "check-1-11",
+          "name": "観光地や飲食店の営業日確認",
+          "checked": false
+        },
+        {
+          "id": "check-1-12",
+          "name": "雨天時の代替プラン検討",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "name": "ふたり共通",
+      "items": [
+        {
+          "id": "check-2-1",
+          "name": "予約明細",
+          "checked": false
+        },
+        {
+          "id": "check-2-2",
+          "name": "充電器",
+          "checked": false
+        },
+        {
+          "id": "check-2-3",
+          "name": "日焼け止め",
+          "checked": false
+        },
+        {
+          "id": "check-2-4",
+          "name": "防水バッグ",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "name": "なお",
+      "items": [
+        {
+          "id": "check-3-1",
+          "name": "運転免許証",
+          "checked": false
+        },
+        {
+          "id": "check-3-2",
+          "name": "水着",
+          "checked": false
+        },
+        {
+          "id": "check-3-3",
+          "name": "着替え",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "name": "あすか",
+      "items": [
+        {
+          "id": "check-4-1",
+          "name": "本人確認書類",
+          "checked": false
+        },
+        {
+          "id": "check-4-2",
+          "name": "水着",
+          "checked": false
+        },
+        {
+          "id": "check-4-3",
+          "name": "着替え",
+          "checked": false
+        }
+      ]
+    }
+  ],
   "mem": [
     {},
     {},
@@ -662,69 +716,6 @@
         "note": "復路の乗継は55分。到着後は当日の搭乗口へ。"
       }
     ],
-    "reservations": {
-      "flight": {
-        "name": "ANA往復航空券",
-        "description": "ANAじゃらんパック 112,600円に往復航空券・初日のホテル・レンタカーを含む。全4便座席指定済み。往路の那覇乗継は90分、復路は55分。",
-        "url": "https://www.ana.co.jp/"
-      },
-      "hotel1": {
-        "name": "たびのホテルlit宮古島",
-        "description": "6/29〜6/30・ダブルルーム・素泊まり。駐車場予算1,100円。パックに含む。",
-        "url": "https://miyakojima.tabino-hotel.jp/"
-      },
-      "hotel2": {
-        "name": "the rescape",
-        "description": "6/30〜7/2・コンフォートコテージ。プライベートプール・2人×2日分の朝食付き。夕食別。楽天トラベル 133,700円 − クーポン21,685円＝112,015円。キャンセル条件は予約明細で要確認。",
-        "url": "https://www.uds-hotels.com/the-rescape/"
-      },
-      "car": {
-        "name": "レンタカー",
-        "description": "マツダ2・禁煙・空港送迎あり。6/29 13:20貸出。7/2 14:45返却予約、14:00頃に返却予定。免責補償付き・NOC補償は要確認。営業所名は予約明細で確認。",
-        "url": ""
-      },
-      "dinner1": {
-        "name": "初日の夕食",
-        "description": "市街地で沖縄料理。2人で8,000円。",
-        "url": ""
-      },
-      "stardust": {
-        "name": "スターダストガーデン",
-        "description": "海を眺めながらイタリアン。2人で6,000円。",
-        "url": "https://www.tablecheck.com/ja/shops/stardust-garden/reserve"
-      },
-      "steak": {
-        "name": "炭小屋 市屋29",
-        "description": "2人で10,000円。食べ飲み放題は候補。飲酒する場合の往復手段を決める。",
-        "url": ""
-      },
-      "turtle": {
-        "name": "ウミガメシュノーケリング",
-        "description": "2人で13,000円。ツアー会社・集合場所は未定。",
-        "url": ""
-      },
-      "lunch3": {
-        "name": "3日目のランチ",
-        "description": "ゆさらびなどが候補。",
-        "url": ""
-      },
-      "pork": {
-        "name": "客室あぐー豚しゃぶしゃぶ",
-        "description": "あぐー豚5種盛り・島野菜・近海魚・宮古そば・デザート。2人で24,000円の想定。",
-        "url": "https://www.tablecheck.com/ja/shops/the-rescape-restaurant/reserve"
-      },
-      "lunch4": {
-        "name": "最終日のランチ",
-        "description": "空港への移動に合わせて検討。",
-        "url": ""
-      }
-    },
-    "flights": [
-      "6/29　NH761　伊丹 08:15 → 那覇 10:25　15A・15B",
-      "6/29　NH1725　那覇 11:55 → 宮古 12:50　23J・23K",
-      "7/2　NH1728　宮古 15:45 → 那覇 16:40　11J・11K",
-      "7/2　NH770　那覇 17:35 → 伊丹 19:30　16A・16B"
-    ],
     "eventPhotos": {
       "0-4": {
         "src": "assets/miyako-airport.webp",
@@ -766,10 +757,6 @@
         "alt": "花と緑に囲まれた宮古空港の赤瓦のターミナル",
         "caption": "宮古空港へ"
       }
-    },
-    "routeExcludedPlaces": [
-      "伊丹空港",
-      "那覇空港"
-    ]
+    }
   }
 }

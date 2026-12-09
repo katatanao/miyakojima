@@ -14,11 +14,7 @@ const pages = [
   ['budget', '予算', 'M3 6h17v14H3z M3 6l14-4v4 M15 11h6v5h-6z'],
   ['prep', '準備', 'M5 4h14v18H5z M9 2h6v4H9z M8 13l3 3 5-6']
 ];
-const statuses = [
-  '予定',
-  '候補',
-  '当日判断',
-  '未定',
+const reservationStatuses = [
   '店舗未定',
   '未予約',
   '実施決定・未予約',
@@ -31,9 +27,24 @@ let day = 0;
 let dialogRevision = 0;
 
 const yen = (value) => value.toLocaleString('ja-JP') + '円';
-const direction = (place) =>
-  'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(place);
-const statusOf = (event) => (event.r ? journal.state.rs[event.r].status : event.status);
+function mapSearchUrl(place) {
+  if (typeof place !== 'string') return '';
+  const query = place.trim();
+  if (!query) return '';
+  const params = new URLSearchParams({ api: '1', query });
+  return 'https://www.google.com/maps/search/?' + params;
+}
+
+function reservationUrl(value) {
+  if (!value) return '';
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+  } catch {
+    return '';
+  }
+  return '';
+}
 
 // Bind the HTML templates using DOM properties; user text is always plain text.
 function bind(node, values) {
@@ -92,7 +103,7 @@ function dayLinks(action = 'day') {
 }
 
 function homeModel() {
-  const { guide, lists, checks } = journal.state;
+  const { guide } = journal.state;
   const today = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Tokyo',
     year: 'numeric',
@@ -100,7 +111,7 @@ function homeModel() {
     day: '2-digit'
   }).format(new Date());
   const daysLeft = Math.round((Date.parse(guide.startDate) - Date.parse(today)) / 86400000);
-  const checklist = lists['予約・確認'] || [];
+  const checklist = findChecklist(journal.state, '予約・確認')?.items ?? [];
   const traveling = daysLeft <= 0 && daysLeft > -guide.days.length;
   return {
     ...guide.cover,
@@ -115,7 +126,7 @@ function homeModel() {
     today: traveling && ['schedule', -daysLeft],
     progress:
       '準備・確認　' +
-      checklist.filter((_, i) => checks['予約・確認' + i]).length +
+      checklist.filter((item) => item.checked).length +
       ' / ' +
       checklist.length,
     days: dayLinks('schedule')
@@ -125,25 +136,10 @@ function homeModel() {
 function mapModel() {
   const { guide } = journal.state;
   const stops = journal.state.events[day]
-    .filter((e) => e.place)
-    .map((e) => ({ ...e, url: direction(e.place) }));
-  const visits = [...new Set(stops.map((e) => e.place))].filter(
-    (p) => !guide.routeExcludedPlaces.includes(p)
-  );
-  let route = '';
-  if (visits.length > 1) {
-    const params = new URLSearchParams({
-      api: 1,
-      travelmode: 'driving',
-      origin: visits[0],
-      destination: visits.at(-1)
-    });
-    if (visits.length > 2) params.set('waypoints', visits.slice(1, -1).join('|'));
-    route = 'https://www.google.com/maps/dir/?' + params;
-  }
+    .map((event) => ({ ...event, url: mapSearchUrl(event.place) }))
+    .filter((stop) => stop.url);
   return {
     stops,
-    route,
     dayLabel: 'Day ' + (day + 1),
     chapter: guide.days[day].chapter,
     places: guide.places.filter((p) => p.day === day + 1 || p.day === 0)
@@ -181,21 +177,26 @@ function budgetModel() {
   };
 }
 
+function findChecklist(state, name) {
+  return state.lists.find((list) => list.name === name);
+}
+
 function preparationModel() {
-  const groups = Object.entries(journal.state.lists).map(([groupKey, entries]) => ({
-    groupKey,
-    name: groupKey,
-    action: ['addcheck', groupKey],
-    items: entries.map((label, index) => {
-      const key = groupKey + index;
-      return { name: label, key, done: Boolean(journal.state.checks[key]) };
-    })
+  const groups = journal.state.lists.map(({ name, items }) => ({
+    name,
+    action: ['checkItem', name],
+    items: items.map((item) => ({
+      ...item,
+      group: name,
+      editLabel: item.name + 'を編集',
+      action: ['checkItem', name, item.id]
+    }))
   }));
-  const reservations = groups.filter((group) => group.groupKey === '予約・確認');
-  const pending = reservations[0]?.items.filter((item) => !item.done).length ?? 0;
+  const reservations = groups.filter((group) => group.name === '予約・確認');
+  const pending = reservations[0]?.items.filter((item) => !item.checked).length ?? 0;
   return {
     reservations,
-    packing: groups.filter((group) => group.groupKey !== '予約・確認'),
+    packing: groups.filter((group) => group.name !== '予約・確認'),
     outstanding: '未完了 ' + pending + '件'
   };
 }
@@ -224,7 +225,6 @@ function scheduleModel() {
       ...event,
       ...guide.eventPhotos[event.id],
       icon: eventIcon(event.name),
-      status: statusOf(event),
       action: ['event', event.id]
     }))
   };
@@ -236,11 +236,11 @@ const models = {
   budget: budgetModel,
   schedule: scheduleModel,
   book: () => ({
-    items: Object.entries(journal.state.guide.reservations).map(([id, reservation]) => ({
+    empty: journal.state.reservations.length === 0,
+    items: journal.state.reservations.map((reservation) => ({
       ...reservation,
-      ...journal.state.rs[id],
-      action: ['reserve', id],
-      flights: id === 'flight' ? journal.state.guide.flights.map((label) => ({ label })) : []
+      url: reservationUrl(reservation.url),
+      action: ['reserve', reservation.id]
     }))
   }),
   prep: preparationModel,
@@ -318,12 +318,6 @@ function modal(title, template, values = {}) {
 function editForm(title, template, values, save) {
   modal(title, template, values);
   const form = dlg.querySelector('form');
-  const status = form.elements.namedItem('status');
-  if (status) {
-    for (const value of statuses) {
-      status.add(new Option(value, value));
-    }
-  }
   for (const input of form.elements) {
     if (input.name && input.name in values && !['checkbox', 'file'].includes(input.type)) {
       input.value = values[input.name] ?? '';
@@ -369,29 +363,26 @@ function editEvent(id) {
     time: '12:00',
     name: '',
     place: '',
-    r: '',
-    note: '',
-    status: '予定'
+    note: ''
   };
-  const info = journal.state.guide.reservations[old.r];
   editForm(
     id ? '予定の詳細' : '予定を追加',
     'event-form',
     {
       ...old,
-      status: statusOf(old),
-      description: info?.description,
-      url: info?.url,
-      map: old.place && direction(old.place),
+      map: mapSearchUrl(old.place),
       remove: id && ['deleteEvent', id]
     },
     (data) =>
       change((state) => {
         const events = state.events[day];
-        const entry = { ...old, ...data, id: id || 'e' + Date.now() };
-        if (old.r) {
-          state.rs[old.r].status = data.status;
-        }
+        const entry = {
+          id: id || 'e' + Date.now(),
+          time: data.time,
+          name: data.name.trim(),
+          place: data.place.trim(),
+          note: data.note
+        };
         if (id) {
           const eventIndex = events.findIndex((event) => event.id === id);
           events[eventIndex] = entry;
@@ -400,6 +391,49 @@ function editEvent(id) {
         }
         events.sort((a, b) => a.time.localeCompare(b.time));
       })
+  );
+}
+
+function editReservation(id) {
+  const reservation = journal.state.reservations.find((item) => item.id === id);
+  if (id && !reservation) return;
+
+  editForm(
+    reservation ? '予約を編集' : '予約を追加',
+    'reservation-form',
+    {
+      status: '未予約',
+      ...reservation,
+      statuses: reservationStatuses.map((status) => ({ status })),
+      remove: reservation && ['deleteReservation', id]
+    },
+    (data) => {
+      const enteredUrl = data.url.trim();
+      const url = reservationUrl(enteredUrl);
+      if (enteredUrl && !url) {
+        showNotice('予約先リンクには http:// または https:// のURLを入力してください。');
+        return;
+      }
+      if (!reservationStatuses.includes(data.status)) {
+        showNotice('予約状況を選択してください。');
+        return;
+      }
+      return change((state) => {
+        const entry = {
+          id: id || crypto.randomUUID(),
+          name: data.name.trim(),
+          status: data.status,
+          url,
+          note: data.note
+        };
+        if (reservation) {
+          const index = state.reservations.findIndex((item) => item.id === id);
+          if (index >= 0) state.reservations[index] = entry;
+        } else {
+          state.reservations.push(entry);
+        }
+      });
+    }
   );
 }
 
@@ -415,7 +449,7 @@ function editCost(index) {
       ...item,
       group: item?.group ?? '',
       groups: budgetCategories.map((group) => ({ group })),
-      remove: item?.added === true && ['delCost', index]
+      remove: !isNew && ['delCost', index]
     },
     (data) => {
       if (!budgetCategories.includes(data.group)) {
@@ -424,19 +458,41 @@ function editCost(index) {
       }
       return change((state) => {
         const updated = {
-          ...item,
           group: data.group,
           name: data.name.trim(),
           plan: Number(data.plan),
           actual: data.actual === '' ? null : Number(data.actual)
         };
         if (isNew) {
-          state.budget.push({ ...updated, added: true });
+          state.budget.push(updated);
         } else {
           state.budget[index] = updated;
         }
       });
     }
+  );
+}
+
+function editChecklistItem(group, id) {
+  const list = findChecklist(journal.state, group);
+  if (!list) return;
+  const item = list.items.find((entry) => entry.id === id);
+  if (id && !item) return;
+
+  editForm(
+    item ? '項目を編集' : '項目を追加',
+    'check-form',
+    { name: item?.name ?? '', remove: item && ['deleteCheckItem', group, id] },
+    (data) => change((state) => {
+      const items = findChecklist(state, group).items;
+      const name = data.name.trim();
+      if (item) {
+        const current = items.find((entry) => entry.id === id);
+        if (current) current.name = name;
+      } else {
+        items.push({ id: crypto.randomUUID(), name, checked: false });
+      }
+    })
   );
 }
 
@@ -554,12 +610,14 @@ const actions = {
   'firebase-sign-in': signInToJournal,
   'firebase-sign-out': signOutOfJournal,
   'backup-device': backupDevice,
-  reserve: (id) =>
-    editForm(journal.state.guide.reservations[id].name, 'reservation-form', journal.state.rs[id], (data) =>
+  reserve: editReservation,
+  deleteReservation: (id) => {
+    if (confirm('この予約を削除しますか？')) {
       change((state) => {
-        state.rs[id] = data;
-      })
-    ),
+        state.reservations = state.reservations.filter((item) => item.id !== id);
+      });
+    }
+  },
   limits: () =>
     editForm('目標・上限', 'limit-form', journal.state, (data) => {
       if (+data.limit < +data.target) return alert('上限は目標額以上にしてください。');
@@ -568,10 +626,15 @@ const actions = {
         state.limit = +data.limit;
       });
     }),
-  addcheck: (group) =>
-    editForm(group, 'check-form', {}, (data) =>
-      change((state) => state.lists[group].push(data.name.trim()))
-    ),
+  checkItem: editChecklistItem,
+  deleteCheckItem: (group, id) => {
+    if (confirm('この項目を削除しますか？')) {
+      change((state) => {
+        const list = findChecklist(state, group);
+        list.items = list.items.filter((item) => item.id !== id);
+      });
+    }
+  },
   deleteEvent: (id) => {
     if (confirm('この予定を削除しますか？')) {
       change((state) => {
@@ -580,7 +643,7 @@ const actions = {
     }
   },
   delCost: (index) => {
-    if (confirm('この追加費用を取り消しますか？')) {
+    if (confirm('この費用を削除しますか？')) {
       change((state) => state.budget.splice(index, 1));
     }
   },
@@ -616,7 +679,9 @@ document.addEventListener('change', (event) => {
   if (event.target.matches('[data-check]')) {
     const { checked, dataset } = event.target;
     change((state) => {
-      state.checks[dataset.check] = checked;
+      const list = findChecklist(state, dataset.group);
+      const item = list?.items.find((entry) => entry.id === dataset.check);
+      if (item) item.checked = checked;
     });
   }
 });
