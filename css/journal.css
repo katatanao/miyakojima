@@ -210,20 +210,10 @@ time,
   align-items: center;
   margin: 14px 0;
 }
-.actions > .guide-action {
-  margin: 0;
-}
 @media (max-width: 420px) {
   .actions-split {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .actions-split > .primary,
-  .actions-split > :only-child {
-    grid-column: 1 / -1;
-  }
-  .login-actions > .primary {
-    width: 100%;
   }
 }
 .tabbar {
@@ -308,12 +298,6 @@ time,
 }
 .route-stop time {
   font-size: 0.875rem;
-}
-.guide-action {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 14px 0;
 }
 .money,
 .pending-count {

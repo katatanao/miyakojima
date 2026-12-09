@@ -28,15 +28,15 @@
       <h2 id="dialog-title"></h2>
       <p id="dialog-notice" class="notice" role="status"></p>
       <div id="dialog-content"></div>
-      <div class="actions"><button type="button" data-act="close">閉じる</button></div>
+      <div class="actions"><button class="action" type="button" data-act="close">閉じる</button></div>
     </dialog>
 
     <template id="firebase-login">
       <section class="pad">
         <h1>ふたりの宮古島</h1>
         <p>しおりを開くには、許可されたGoogleアカウントでログインしてください。</p>
-        <div class="actions login-actions">
-          <button class="primary" data-act="firebase-sign-in">Googleでログイン</button>
+        <div class="actions">
+          <button class="action primary" data-act="firebase-sign-in">Googleでログイン</button>
         </div>
       </section>
     </template>
@@ -45,7 +45,7 @@
         <h1>ふたりの宮古島</h1>
         <p role="status" data-text="message"></p>
         <div class="actions" data-if="signOut">
-          <button data-act="firebase-sign-out">ログアウト</button>
+          <button class="action" data-act="firebase-sign-out">ログアウト</button>
         </div>
       </section>
     </template>
@@ -108,9 +108,9 @@
           <p class="en">DEPARTURE</p>
           <h2 data-text="countdown"></h2>
           <div class="actions actions-split">
-            <button class="primary" data-if="today" data-bind-action="today">今日の予定</button>
-            <button data-go="book">予約一覧</button>
-            <button data-go="memory">旅の記録</button>
+            <button class="action primary" data-if="today" data-bind-action="today">今日の予定</button>
+            <button class="action" data-go="book">予約一覧</button>
+            <button class="action" data-go="memory">旅の記録</button>
           </div>
           <small data-text="progress"></small>
         </section>
@@ -152,9 +152,9 @@
           <p data-text="rain"></p>
         </details>
         <div class="actions actions-split">
-          <button class="primary" data-act="event">＋ 予定を追加</button>
-          <button data-go="map">この日の地図</button>
-          <button data-go="memory">思い出を残す</button>
+          <button class="action primary action-wide" type="button" data-act="event">＋ 予定を追加</button>
+          <button class="action" data-go="map">この日の地図</button>
+          <button class="action" data-go="memory">思い出を残す</button>
         </div>
       </section>
     </template>
@@ -170,7 +170,7 @@
           <p data-each="flights" data-text="label"></p>
           <p data-text="note"></p>
           <div class="actions">
-            <button class="primary" data-bind-action="action">状態・メモを編集</button>
+            <button class="action primary" data-bind-action="action">状態・メモを編集</button>
             <a data-if="url" data-attr-href="url" target="_blank" rel="noopener noreferrer">
               施設・予約先
             </a>
@@ -198,15 +198,11 @@
               <a data-attr-href="url" target="_blank" rel="noopener noreferrer" data-text="name"></a>
             </li>
           </ol>
-          <a
-            class="guide-action primary"
-            data-if="route"
-            data-attr-href="route"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            車ルートを開く
-          </a>
+          <div class="actions" data-if="route">
+            <a class="action primary action-wide" data-attr-href="route" target="_blank" rel="noopener noreferrer">
+              車ルートを開く
+            </a>
+          </div>
           <p class="sub">所要時間・交通状況は地図で確認できます。</p>
         </section>
         <section class="guide-detail">
@@ -272,8 +268,8 @@
             </div>
           </dl>
           <div class="actions actions-split">
-            <a class="guide-action primary" href="#cost-details">予算と実績を見る</a>
-            <button data-act="limits">目標・上限を編集</button>
+            <a class="action primary" href="#cost-details">予算と実績を見る</a>
+            <button class="action" data-act="limits">目標・上限を編集</button>
           </div>
         </section>
         <section class="guide-detail" id="cost-details">
@@ -287,14 +283,14 @@
             <div class="box" data-each="items">
               <span data-text="name"></span>
               <br />
-              <small data-text="amounts"></small>　<button data-bind-action="action">編集</button>
+              <small data-text="amounts"></small>　<button class="action" data-bind-action="action">編集</button>
             </div>
           </details>
           <h2>追加費用</h2>
           <p class="sub">採用した候補のみ計上します。</p>
           <div class="chips">
-            <button data-each="extras" data-bind-action="action" data-text="name"></button>
-            <button data-act="cost" data-args="[-1]">自由に追加</button>
+            <button class="action" data-each="extras" data-bind-action="action" data-text="name"></button>
+            <button class="action" data-act="cost" data-args="[-1]">自由に追加</button>
           </div>
         </section>
       </div>
@@ -315,7 +311,9 @@
           </h2>
           <p class="pending-count" data-text="outstanding"></p>
           <div data-each="reservations"><div data-part="checklist"></div></div>
-          <a class="guide-action packing-link" href="#packing-details">共通・個人の持ち物を見る</a>
+          <div class="actions">
+            <a class="action action-quiet action-wide" href="#packing-details">共通・個人の持ち物を見る</a>
+          </div>
         </section>
         <section class="guide-detail" id="packing-details">
           <h2>持ち物</h2>
@@ -331,7 +329,7 @@
         <input type="checkbox" data-attr-data-check="key" data-checked="done" />
         <span data-text="name"></span>
       </label>
-      <button data-bind-action="action">項目を追加</button>
+      <button class="action" data-bind-action="action">項目を追加</button>
     </template>
     <template id="memory">
       <div class="pad">
@@ -341,22 +339,22 @@
         <img class="mem" data-if="photo" data-attr-src="photo" alt="この日の思い出" />
         <p data-text="note"></p>
         <div class="actions">
-          <button class="primary" data-act="memedit" data-text="editLabel"></button>
+          <button class="action primary" data-act="memedit" data-text="editLabel"></button>
         </div>
       </div>
     </template>
     <template id="menu-view">
       <div class="chips">
-        <button data-each="items" data-bind-action="action" data-text="label"></button>
+        <button class="action" data-each="items" data-bind-action="action" data-text="label"></button>
       </div>
       <p class="sub" data-text="storage"></p>
       <div class="actions">
-        <button data-act="backup">データの控えを保存</button>
-        <button data-act="restore">控えから復元</button>
+        <button class="action" data-act="backup">データの控えを保存</button>
+        <button class="action" data-act="restore">控えから復元</button>
       </div>
       <div class="actions" data-if="sharedAccount">
-        <button data-if="hasDeviceData" data-act="backup-device">この端末の控えを保存</button>
-        <button data-act="firebase-sign-out">ログアウト</button>
+        <button class="action" data-if="hasDeviceData" data-act="backup-device">この端末の控えを保存</button>
+        <button class="action" data-act="firebase-sign-out">ログアウト</button>
       </div>
     </template>
 
@@ -391,8 +389,8 @@
           <textarea name="note"></textarea>
         </label>
         <div class="actions">
-          <button type="submit" class="primary">保存</button>
-          <button type="button" data-if="remove" data-bind-action="remove">この予定を削除</button>
+          <button type="submit" class="action primary">保存</button>
+          <button class="action" type="button" data-if="remove" data-bind-action="remove">この予定を削除</button>
         </div>
       </form>
     </template>
@@ -411,8 +409,8 @@
           <input name="actual" type="number" min="0" max="99999999" />
         </label>
         <div class="actions">
-          <button type="submit" class="primary">保存</button>
-          <button type="button" data-if="remove" data-bind-action="remove">追加費用を取り消す</button>
+          <button type="submit" class="action primary">保存</button>
+          <button class="action" type="button" data-if="remove" data-bind-action="remove">追加費用を取り消す</button>
         </div>
       </form>
     </template>
@@ -426,7 +424,7 @@
           メモ
           <textarea name="note"></textarea>
         </label>
-        <button class="primary">保存</button>
+        <button class="action primary">保存</button>
       </form>
     </template>
     <template id="check-form">
@@ -435,7 +433,7 @@
           項目名
           <input name="name" required />
         </label>
-        <button class="primary">保存</button>
+        <button class="action primary">保存</button>
       </form>
     </template>
     <template id="limit-form">
@@ -448,7 +446,7 @@
           予算上限
           <input name="limit" type="number" min="1" required />
         </label>
-        <button class="primary">保存</button>
+        <button class="action primary">保存</button>
       </form>
     </template>
     <template id="memory-form">
@@ -465,7 +463,7 @@
           <input type="checkbox" name="remove" />
           写真を外す
         </label>
-        <p><button class="primary">保存</button></p>
+        <p><button class="action primary">保存</button></p>
       </form>
     </template>
   </body>
