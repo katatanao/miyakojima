@@ -17,16 +17,18 @@
   --inset: clamp(17px, 2.8vw, 32px);
 
   --control-height: 44px;
-  --control-radius: 10px;
+  --control-radius: 8px;
   --focus-ring: #267997;
-  --button-primary: #075965;
-  --button-primary-hover: #074b55;
-  --button-primary-active: #063e47;
-  --button-danger: #fbeae8;
+  --button-primary: #c5dfda;
+  --button-primary-border: #98b9b0;
+  --button-primary-hover: #b5d4cd;
+  --button-primary-active: #a8cbc3;
+  --button-danger: #faeeea;
   --button-danger-ink: #853635;
-  --button-danger-border: #e8bbb5;
-  --button-danger-hover: #f7dfdb;
-  --button-danger-active: #f2d2cd;
+  --button-danger-border: #e7c5be;
+  --button-danger-hover: #f6e0d9;
+  --button-danger-active: #f1d4cc;
+  --button-secondary: #fffefa;
   --button-border: #a1bebd;
   --button-secondary-active: #d5ebe6;
   --button-disabled: #e9eeea;
@@ -78,7 +80,7 @@ a {
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--action-border, var(--button-border));
   border-radius: var(--control-radius);
-  background: var(--action-fill, var(--paper));
+  background: var(--action-fill, var(--button-secondary));
   color: var(--action-ink, var(--ink));
   font: inherit;
   font-weight: 650;
@@ -91,9 +93,8 @@ a {
 }
 
 .action.primary {
-  --action-border: transparent;
+  --action-border: var(--button-primary-border);
   --action-fill: var(--button-primary);
-  --action-ink: var(--paper);
   --action-hover: var(--button-primary-hover);
   --action-active: var(--button-primary-active);
 }
