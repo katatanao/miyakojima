@@ -165,7 +165,7 @@ small {
   border: 0;
   border-radius: 0;
   border-bottom: 1px dotted var(--rule);
-  background: none;
+  background: var(--paper);
   width: 100%;
   text-align: left;
   padding: 10px 0;
@@ -232,8 +232,7 @@ time,
   font-weight: 600;
 }
 .tabbar .active {
-  background: var(--wash);
-  border-bottom: 2px solid var(--teal);
+  border-bottom: 3px solid var(--teal);
 }
 .route-stop time {
   min-width: 54px;
@@ -415,7 +414,7 @@ nav .active {
   color: var(--teal);
   box-shadow: inset 0 3px var(--teal);
   font-weight: 700;
-  background: #f0f6f1;
+  background: var(--paper);
 }
 dialog {
   width: min(440px, 94vw);
@@ -478,11 +477,6 @@ dialog::backdrop {
 .contents-list li + li {
   border-top: 1px solid var(--rule);
 }
-.contents-entry,
-.contents-sign-out {
-  border-color: transparent;
-  background: transparent;
-}
 .contents-entry {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) 12px;
@@ -491,6 +485,7 @@ dialog::backdrop {
   min-height: 52px;
   gap: 10px;
   padding: 5px 8px;
+  border-color: transparent;
   text-align: left;
 }
 .contents-icon {
@@ -527,6 +522,8 @@ dialog::backdrop {
 .contents-sign-out {
   gap: var(--space-2);
   padding-inline: 8px;
+  border-color: transparent;
+  background: transparent;
   color: var(--muted);
   font-size: 0.875rem;
 }
@@ -699,10 +696,6 @@ h1,
 .tabbar {
   margin-bottom: 25px;
   border-color: var(--rule);
-}
-.tabbar .active {
-  background: none;
-  border-bottom: 3px solid var(--teal);
 }
 .guide-heading {
   border: 0;

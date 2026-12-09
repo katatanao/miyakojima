@@ -22,6 +22,11 @@
   --button-primary: #075965;
   --button-primary-hover: #074b55;
   --button-primary-active: #063e47;
+  --button-danger: #fbeae8;
+  --button-danger-ink: #853635;
+  --button-danger-border: #e8bbb5;
+  --button-danger-hover: #f7dfdb;
+  --button-danger-active: #f2d2cd;
   --button-border: #a1bebd;
   --button-secondary-active: #d5ebe6;
   --button-disabled: #e9eeea;
@@ -90,6 +95,14 @@ a {
   --action-ink: var(--paper);
   --action-hover: var(--button-primary-hover);
   --action-active: var(--button-primary-active);
+}
+
+.action.danger {
+  --action-border: var(--button-danger-border);
+  --action-fill: var(--button-danger);
+  --action-ink: var(--button-danger-ink);
+  --action-hover: var(--button-danger-hover);
+  --action-active: var(--button-danger-active);
 }
 
 .action-wide {

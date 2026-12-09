@@ -110,7 +110,7 @@
           <p class="en">DEPARTURE</p>
           <h2 data-text="countdown"></h2>
           <div class="actions actions-split">
-            <button class="action primary" data-if="today" data-bind-action="today">今日の予定</button>
+            <button class="action" data-if="today" data-bind-action="today">今日の予定</button>
             <button class="action" data-go="book">予約一覧</button>
             <button class="action" data-go="memory">旅の記録</button>
           </div>
@@ -173,7 +173,7 @@
           </summary>
           <p class="reservation-note" data-if="note" data-text="note"></p>
           <div class="actions">
-            <button class="action" type="button" data-bind-action="action">予約を編集</button>
+            <button class="action primary" type="button" data-bind-action="action">予約を編集</button>
             <a data-if="url" data-attr-href="url" target="_blank" rel="noopener noreferrer">
               施設・予約先
             </a>
@@ -264,9 +264,8 @@
               <dd data-text="limitRemaining"></dd>
             </div>
           </dl>
-          <div class="actions actions-split">
-            <a class="action primary" href="#cost-details">予算と実績を見る</a>
-            <button class="action" data-act="limits">目標・上限を編集</button>
+          <div class="actions">
+            <button class="action primary" data-act="limits">目標・上限を編集</button>
           </div>
         </section>
         <section class="guide-detail" id="cost-details">
@@ -281,7 +280,7 @@
             <div class="box" data-each="items">
               <span data-text="name"></span>
               <br />
-              <small data-text="amounts"></small>　<button class="action" data-bind-action="action">編集</button>
+              <small data-text="amounts"></small>　<button class="action primary" data-bind-action="action">編集</button>
             </div>
           </details>
           <div class="actions">
@@ -322,9 +321,9 @@
           <input type="checkbox" data-attr-data-group="group" data-attr-data-check="id" data-checked="checked" />
           <span data-text="name"></span>
         </label>
-        <button class="action" type="button" data-bind-action="action" data-attr-aria-label="editLabel">編集</button>
+        <button class="action primary" type="button" data-bind-action="action" data-attr-aria-label="editLabel">編集</button>
       </div>
-      <button class="action" data-bind-action="action">項目を追加</button>
+      <button class="action primary" data-bind-action="action">項目を追加</button>
     </template>
     <template id="memory">
       <div class="pad">
@@ -391,7 +390,7 @@
         </label>
         <div class="actions">
           <button type="submit" class="action primary">保存</button>
-          <button class="action" type="button" data-if="remove" data-bind-action="remove">この予定を削除</button>
+          <button class="action danger" type="button" data-if="remove" data-bind-action="remove">この予定を削除</button>
         </div>
       </form>
     </template>
@@ -418,7 +417,7 @@
         </label>
         <div class="actions">
           <button type="submit" class="action primary">保存</button>
-          <button class="action" type="button" data-if="remove" data-bind-action="remove">この費用を削除</button>
+          <button class="action danger" type="button" data-if="remove" data-bind-action="remove">この費用を削除</button>
         </div>
       </form>
     </template>
@@ -444,7 +443,7 @@
         </label>
         <div class="actions">
           <button class="action primary" type="submit">保存</button>
-          <button class="action" type="button" data-if="remove" data-bind-action="remove">この予約を削除</button>
+          <button class="action danger" type="button" data-if="remove" data-bind-action="remove">この予約を削除</button>
         </div>
       </form>
     </template>
@@ -456,7 +455,7 @@
         </label>
         <div class="actions">
           <button class="action primary" type="submit">保存</button>
-          <button class="action" type="button" data-if="remove" data-bind-action="remove">この項目を削除</button>
+          <button class="action danger" type="button" data-if="remove" data-bind-action="remove">この項目を削除</button>
         </div>
       </form>
     </template>
