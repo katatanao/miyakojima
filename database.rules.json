@@ -5,11 +5,11 @@
     "journal": {
       ".read": "auth !== null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email != null && root.child('allowedAccounts').child(auth.token.email.toLowerCase().replace('%', '%25').replace('.', '%2E').replace('#', '%23').replace('$', '%24').replace('[', '%5B').replace(']', '%5D').replace('/', '%2F')).val() === true",
       ".write": "auth !== null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email != null && root.child('allowedAccounts').child(auth.token.email.toLowerCase().replace('%', '%25').replace('.', '%2E').replace('#', '%23').replace('$', '%24').replace('[', '%5B').replace(']', '%5D').replace('/', '%2F')).val() === true && newData.exists()",
-      ".validate": "newData.hasChildren(['rev', 'stateJson'])",
+      ".validate": "newData.hasChildren(['rev', 'state'])",
       "rev": {
         ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
       },
-      "stateJson": { ".validate": "newData.isString()" },
+      "state": { ".validate": "newData.hasChildren(['guide', 'target', 'limit'])" },
       "$other": { ".validate": false }
     }
   }
